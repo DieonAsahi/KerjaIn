@@ -68,7 +68,7 @@ function handleGoogleLogin() {
 
         <form class="space-y-4" @submit.prevent="handleLogin">
           <div>
-            <label for="login-identifier" class="block text-xs font-medium text-[#111827] mb-1.5">
+            <label for="login-identifier" class="block text-sm font-medium text-[#111827] mb-1.5">
               Email atau Username
             </label>
             <input
@@ -77,12 +77,12 @@ function handleGoogleLogin() {
               type="text"
               autocomplete="username"
               placeholder="budi.santoso@gmail.com"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
+              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
             >
           </div>
 
           <div>
-            <label for="login-password" class="block text-xs font-medium text-[#111827] mb-1.5">
+            <label for="login-password" class="block text-sm font-medium text-[#111827] mb-1.5">
               Password
             </label>
             <div class="relative">
@@ -92,7 +92,7 @@ function handleGoogleLogin() {
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
                 placeholder="Masukkan password"
-                class="w-full min-h-[44px] pl-3.5 pr-12 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
+                class="w-full min-h-[44px] pl-3.5 pr-12 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
               <button
                 type="button"

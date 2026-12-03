@@ -126,11 +126,11 @@ function handleSave() {
         @click.self="closeSplash"
       >
         <div
-          class="w-full md:max-w-xl max-h-[92vh] bg-white rounded-t-xl md:rounded-xl md:my-auto flex flex-col overflow-hidden border border-[#E5E7EB]"
+          class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden"
         >
-          <!-- Header Bottom Sheet / Dialog -->
-          <div class="px-5 pt-3 pb-3 border-b border-[#E5E7EB] bg-white shrink-0">
-            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2.5 md:hidden" />
+          <!-- Header Sticky -->
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h2
@@ -139,7 +139,7 @@ function handleSave() {
                 >
                   Atur Kerja Anda (1 Menit)
                 </h2>
-                <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+                <p class="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
                   Pilih keahlian, hari siap kerja, dan jarak terdekat agar tawaran cocok langsung masuk.
                 </p>
               </div>
@@ -154,21 +154,21 @@ function handleSave() {
             </div>
           </div>
 
-          <!-- Isi Pengaturan 1-Layar -->
-          <div class="px-5 py-4 space-y-4 overflow-y-auto bg-[#F8F8F6]">
+          <!-- Body Scrollable -->
+          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1">
             <!-- a. Pilihan Keahlian -->
-            <section aria-labelledby="section-keahlian" class="bg-white rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+            <section aria-labelledby="section-keahlian" class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
               <div class="flex items-center gap-2">
                 <Wrench class="w-4 h-4 text-[#0F5C54]" />
                 <h3 id="section-keahlian" class="text-sm font-semibold text-[#111827]">
-                  1. Pekerjaan yang Bisa Anda Kerjakan
+                  1. Bidang Pekerjaan yang Bisa Anda Kerjakan
                 </h3>
               </div>
 
               <!-- Toggle Bisa Semua Pekerjaan -->
               <button
                 type="button"
-                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 transition-colors text-left"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 transition-colors text-left"
                 :class="
                   draftAllAround
                     ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
@@ -177,14 +177,14 @@ function handleSave() {
                 @click="toggleAllAround"
               >
                 <div>
-                  <div class="text-sm font-semibold leading-tight">
+                  <div class="text-sm font-medium leading-tight">
                     Bisa Semua Pekerjaan
                   </div>
                   <div
-                    class="text-[11px] font-normal mt-0.5"
+                    class="text-xs font-normal mt-0.5 leading-relaxed"
                     :class="draftAllAround ? 'text-white/80' : 'text-[#6B7280]'"
                   >
-                    Terima semua jenis pekerjaan harian (serabutan)
+                    Terima seluruh 12 jenis pekerjaan harian (serabutan)
                   </div>
                 </div>
                 <span
@@ -199,13 +199,13 @@ function handleSave() {
                 </span>
               </button>
 
-              <!-- Multi-select 6 Kategori -->
-              <div class="grid grid-cols-2 gap-2">
+              <!-- Multi-select 12 Kategori -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   v-for="skill in SKILL_CATEGORIES"
                   :key="skill"
                   type="button"
-                  class="min-h-[44px] px-3 py-2 rounded-lg border text-left text-xs font-medium flex items-center justify-between gap-1.5 transition-colors"
+                  class="min-h-[44px] px-3 py-2 rounded-lg border text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors"
                   :class="
                     draftAllAround || draftSkills.includes(skill)
                       ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
@@ -233,8 +233,8 @@ function handleSave() {
             </section>
 
             <!-- b. Pilihan Hari Siap Kerja -->
-            <section aria-labelledby="section-hari" class="bg-white rounded-xl border border-[#E5E7EB] p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
+            <section aria-labelledby="section-hari" class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <CalendarDays class="w-4 h-4 text-[#0F5C54]" />
                   <h3 id="section-hari" class="text-sm font-semibold text-[#111827]">
@@ -256,7 +256,7 @@ function handleSave() {
                 </button>
               </div>
 
-              <div class="grid grid-cols-4 gap-2">
+              <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
                 <button
                   v-for="day in DAY_NAMES"
                   :key="day"
@@ -275,7 +275,7 @@ function handleSave() {
             </section>
 
             <!-- c. Pilihan Radius Notifikasi -->
-            <section aria-labelledby="section-radius" class="bg-white rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+            <section aria-labelledby="section-radius" class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
               <div class="flex items-center gap-2">
                 <Compass class="w-4 h-4 text-[#0F5C54]" />
                 <h3 id="section-radius" class="text-sm font-semibold text-[#111827]">
@@ -299,17 +299,17 @@ function handleSave() {
                   {{ km }} km
                 </button>
               </div>
-              <p class="text-[11px] font-normal text-[#6B7280]">
-                Anda tetap dapat menelusuri lowongan luar radius lewat fitur pencarian.
+              <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Anda tetap dapat menelusuri semua area melalui filter jangkauan di Beranda.
               </p>
             </section>
           </div>
 
-          <!-- d. Tombol Simpan & Lewati -->
-          <div class="px-5 pt-3.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3.5 border-t border-[#E5E7EB] bg-white space-y-2 shrink-0">
+          <!-- Footer Sticky -->
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white space-y-1.5 shrink-0">
             <button
               type="button"
-              class="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors"
               @click="handleSave"
             >
               <BellRing class="w-4 h-4 shrink-0" />

@@ -1,12 +1,20 @@
 import { computed, nextTick, watch } from 'vue'
 
 export type SkillCategory =
-  | 'Tukang Bangunan/Cat'
-  | 'Listrik & Pipa'
+  | 'Tukang Bangunan & Cat'
+  | 'Listrik, Pipa & Pompa Air'
+  | 'Servis AC & Elektronik'
   | 'Angkut & Pindahan'
-  | 'Kebersihan'
-  | 'Sopir Lepas'
-  | 'Kebun'
+  | 'Kebersihan & Potong Rumput'
+  | 'Sopir Lepas & Antar Barang'
+  | 'Kurir / Ojek Belanja'
+  | 'Bantu UMKM / Jaga Stan'
+  | 'Bongkar Muat Gudang'
+  | 'Asisten Hajatan / Katering'
+  | 'Cuci & Setrika Harian'
+  | 'Tenaga Serabutan Umum'
+
+export type WageUnit = 'per_jam' | 'harian' | 'borongan'
 
 export type DayName =
   | 'Senin'
@@ -21,7 +29,7 @@ export type RadiusOption = 1 | 3 | 5 | 10
 export type UserMode = 'pekerja' | 'pemberi_kerja'
 export type KtpStatus = 'unverified' | 'pending' | 'verified'
 export type AccountStatus = 'active' | 'suspended'
-export type JobStatus = 'open' | 'filled' | 'completed'
+export type JobStatus = 'open' | 'filled' | 'completed' | 'taken_down'
 export type ApplicationStatus =
   | 'pending'
   | 'accepted'
@@ -47,6 +55,8 @@ export interface AppreciationCount {
 
 export interface UserProfile {
   id: string
+  workerCode?: string
+  checkInRate?: number
   name: string
   email: string
   phone: string
@@ -99,6 +109,8 @@ export interface JobPosting {
   agreementTerms: string[]
   workersNeeded: number
   wagePerPerson: number
+  wageUnit: WageUnit
+  isNegotiable: boolean
   durationHours: number
   workDateLabel: string
   workTimeLabel: string
@@ -110,6 +122,8 @@ export interface JobPosting {
   urgent?: boolean
   createdAt: string
 }
+
+export type JobItem = JobPosting
 
 export interface DealReview {
   rating: number
@@ -175,6 +189,23 @@ export interface DisputeReport {
   adminActionNote?: string
 }
 
+export type JobReportStatus = 'open' | 'dismissed' | 'taken_down'
+
+export interface JobListingReport {
+  id: string
+  jobId: string
+  jobRefCode: string
+  jobTitle: string
+  employerName: string
+  wageSummary: string
+  reporterName: string
+  reason: string
+  note: string
+  status: JobReportStatus
+  createdAt: string
+  adminActionNote?: string
+}
+
 export interface CreateJobInput {
   title: string
   category: SkillCategory
@@ -184,6 +215,8 @@ export interface CreateJobInput {
   coordinates: Coordinates
   workersNeeded: number
   wagePerPerson: number
+  wageUnit: WageUnit
+  isNegotiable: boolean
   durationHours: number
   workDateLabel: string
   workTimeLabel: string
@@ -191,12 +224,18 @@ export interface CreateJobInput {
 }
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
-  'Tukang Bangunan/Cat',
-  'Listrik & Pipa',
+  'Tukang Bangunan & Cat',
+  'Listrik, Pipa & Pompa Air',
+  'Servis AC & Elektronik',
   'Angkut & Pindahan',
-  'Kebersihan',
-  'Sopir Lepas',
-  'Kebun',
+  'Kebersihan & Potong Rumput',
+  'Sopir Lepas & Antar Barang',
+  'Kurir / Ojek Belanja',
+  'Bantu UMKM / Jaga Stan',
+  'Bongkar Muat Gudang',
+  'Asisten Hajatan / Katering',
+  'Cuci & Setrika Harian',
+  'Tenaga Serabutan Umum',
 ]
 
 export const DAY_NAMES: DayName[] = [
@@ -222,41 +261,139 @@ export const AREA_PRESETS: AreaPreset[] = [
   { label: 'Gamping, Sleman', coordinates: { lat: -7.7988, lng: 110.3204 } },
 ]
 
-export const WAGE_GUIDE_PER_HOUR: Record<
-  SkillCategory,
-  { min: number; max: number; note: string }
-> = {
-  'Tukang Bangunan/Cat': {
-    min: 30000,
-    max: 42000,
-    note: 'Sudah termasuk keahlian pertukangan/pengecatan harian.',
+export const WAGE_UNIT_OPTIONS: Array<{ value: WageUnit; label: string; suffix: string }> = [
+  { value: 'harian', label: 'Harian', suffix: '/ hari' },
+  { value: 'per_jam', label: 'Per Jam', suffix: '/ jam' },
+  { value: 'borongan', label: 'Borongan', suffix: '(borongan)' },
+]
+
+interface CategoryWageBand {
+  hourlyMin: number
+  hourlyMax: number
+  dailyMin: number
+  dailyMax: number
+  boronganMin: number
+  boronganMax: number
+  note: string
+}
+
+export const WAGE_GUIDE_BY_CATEGORY: Record<SkillCategory, CategoryWageBand> = {
+  'Tukang Bangunan & Cat': {
+    hourlyMin: 25000,
+    hourlyMax: 35000,
+    dailyMin: 120000,
+    dailyMax: 160000,
+    boronganMin: 120000,
+    boronganMax: 160000,
+    note: 'Kisaran tukang bangunan/pengecatan harian di Indonesia berkisar Rp120.000–Rp160.000/hari sesuai keahlian.',
   },
-  'Listrik & Pipa': {
-    min: 40000,
-    max: 55000,
-    note: 'Tarif teknisi ringan untuk instalasi titik listrik atau perbaikan pipa.',
+  'Listrik, Pipa & Pompa Air': {
+    hourlyMin: 30000,
+    hourlyMax: 45000,
+    dailyMin: 120000,
+    dailyMax: 160000,
+    boronganMin: 120000,
+    boronganMax: 160000,
+    note: 'Tarif teknisi ringan untuk titik listrik, pipa bocor, atau servis pompa air.',
+  },
+  'Servis AC & Elektronik': {
+    hourlyMin: 30000,
+    hourlyMax: 45000,
+    dailyMin: 120000,
+    dailyMax: 160000,
+    boronganMin: 120000,
+    boronganMax: 160000,
+    note: 'Standar cuci AC, cek kelistrikan, atau perbaikan alat elektronik rumah tangga.',
   },
   'Angkut & Pindahan': {
-    min: 28000,
-    max: 38000,
-    note: 'Ideal untuk tenaga angkut barang rumah tangga atau toko.',
+    hourlyMin: 20000,
+    hourlyMax: 30000,
+    dailyMin: 85000,
+    dailyMax: 120000,
+    boronganMin: 45000,
+    boronganMax: 65000,
+    note: 'Angkut singkat 3–4 jam berkisar Rp45.000–Rp65.000 (borongan), kerja seharian Rp85.000–Rp120.000.',
   },
-  Kebersihan: {
-    min: 25000,
-    max: 35000,
-    note: 'Standar bersih-bersih rumah, kos, atau gudang UMKM.',
+  'Kebersihan & Potong Rumput': {
+    hourlyMin: 18000,
+    hourlyMax: 25000,
+    dailyMin: 75000,
+    dailyMax: 105000,
+    boronganMin: 50000,
+    boronganMax: 85000,
+    note: 'Standar kebersihan rumah, kos, atau potong rumput harian (6–8 jam) Rp75.000–Rp105.000.',
   },
-  'Sopir Lepas': {
-    min: 25000,
-    max: 36000,
-    note: 'Tarif pengemudi harian (BBM & tol di luar upah bersih).',
+  'Sopir Lepas & Antar Barang': {
+    hourlyMin: 20000,
+    hourlyMax: 30000,
+    dailyMin: 100000,
+    dailyMax: 140000,
+    boronganMin: 60000,
+    boronganMax: 110000,
+    note: 'Tarif sopir lepas umumnya Rp20.000–Rp30.000/jam atau Rp100.000–Rp140.000/hari (di luar BBM).',
   },
-  Kebun: {
-    min: 25000,
-    max: 33000,
-    note: 'Cocok untuk potong rumput, pangkas dahan, dan perapihan halaman.',
+  'Kurir / Ojek Belanja': {
+    hourlyMin: 20000,
+    hourlyMax: 30000,
+    dailyMin: 75000,
+    dailyMax: 105000,
+    boronganMin: 35000,
+    boronganMax: 65000,
+    note: 'Kisaran kurir lokal & ojek belanja Rp20.000–Rp30.000/jam, dapat dinegosiasikan sesuai jarak.',
+  },
+  'Bantu UMKM / Jaga Stan': {
+    hourlyMin: 15000,
+    hourlyMax: 22000,
+    dailyMin: 75000,
+    dailyMax: 105000,
+    boronganMin: 50000,
+    boronganMax: 85000,
+    note: 'Jaga stan atau bantu operasional UMKM 6–8 jam wajar di Rp75.000–Rp105.000/hari.',
+  },
+  'Bongkar Muat Gudang': {
+    hourlyMin: 20000,
+    hourlyMax: 30000,
+    dailyMin: 85000,
+    dailyMax: 120000,
+    boronganMin: 55000,
+    boronganMax: 90000,
+    note: 'Tenaga bongkar muat gudang atau toko umumnya Rp85.000–Rp120.000/hari tergantung bobot.',
+  },
+  'Asisten Hajatan / Katering': {
+    hourlyMin: 15000,
+    hourlyMax: 22000,
+    dailyMin: 75000,
+    dailyMax: 105000,
+    boronganMin: 55000,
+    boronganMax: 95000,
+    note: 'Asisten hajatan, cuci piring, atau katering 6–8 jam wajar di Rp75.000–Rp105.000/hari.',
+  },
+  'Cuci & Setrika Harian': {
+    hourlyMin: 15000,
+    hourlyMax: 22000,
+    dailyMin: 75000,
+    dailyMax: 95000,
+    boronganMin: 45000,
+    boronganMax: 65000,
+    note: 'Cuci & setrika borongan 3–4 jam berkisar Rp45.000–Rp65.000.',
+  },
+  'Tenaga Serabutan Umum': {
+    hourlyMin: 15000,
+    hourlyMax: 22000,
+    dailyMin: 75000,
+    dailyMax: 105000,
+    boronganMin: 45000,
+    boronganMax: 85000,
+    note: 'Tenaga serabutan umum (6–8 jam) mengacu standar upah harian lokal Rp75.000–Rp105.000.',
   },
 }
+
+export const JOB_REPORT_REASON_OPTIONS: string[] = [
+  'Upah tidak wajar / eksploitatif',
+  'Indikasi penipuan / fiktif',
+  'Deskripsi tidak jelas',
+  'Lainnya',
+]
 
 export const AGREEMENT_TERM_OPTIONS: string[] = [
   'Makan ditanggung',
@@ -291,17 +428,68 @@ export function formatDistanceKm(km: number): string {
   return `${km.toFixed(1).replace('.', ',')} km dari lokasi Anda`
 }
 
-export function calculateWageGuide(category: SkillCategory, durationHours: number) {
-  const rate = WAGE_GUIDE_PER_HOUR[category]
+export function formatWageUnitSuffix(unit: WageUnit): string {
+  if (unit === 'per_jam') return '/ jam'
+  if (unit === 'harian') return '/ hari'
+  return '(borongan)'
+}
+
+export function formatWageWithUnit(amount: number, unit: WageUnit): string {
+  return `${formatRupiah(amount)} ${formatWageUnitSuffix(unit)}`
+}
+
+export function calculateWageGuide(
+  category: SkillCategory,
+  durationHours: number,
+  wageUnit: WageUnit = 'harian',
+) {
+  const band = WAGE_GUIDE_BY_CATEGORY[category] || WAGE_GUIDE_BY_CATEGORY['Tenaga Serabutan Umum']
   const safeHours = Math.max(1, durationHours)
-  const minTotal = Math.round((rate.min * safeHours) / 5000) * 5000
-  const maxTotal = Math.round((rate.max * safeHours) / 5000) * 5000
+
+  if (wageUnit === 'per_jam') {
+    const minTotal = band.hourlyMin
+    const maxTotal = band.hourlyMax
+    const suggested = Math.round(((minTotal + maxTotal) / 2) / 5000) * 5000
+    const minLogicalWage = Math.max(10000, Math.round((minTotal * 0.6) / 5000) * 5000)
+    return {
+      minTotal,
+      maxTotal,
+      suggested,
+      minLogicalWage,
+      unitSuffix: '/ jam',
+      note: band.note,
+    }
+  }
+
+  if (wageUnit === 'borongan') {
+    const scale = safeHours >= 6 ? 1.2 : 1
+    const minTotal = Math.round((band.boronganMin * scale) / 5000) * 5000
+    const maxTotal = Math.round((band.boronganMax * scale) / 5000) * 5000
+    const suggested = Math.round(((minTotal + maxTotal) / 2) / 5000) * 5000
+    const minLogicalWage = safeHours >= 6 ? 50000 : 35000
+    return {
+      minTotal,
+      maxTotal,
+      suggested,
+      minLogicalWage,
+      unitSuffix: '(borongan)',
+      note: band.note,
+    }
+  }
+
+  // harian
+  const scale = safeHours <= 4 ? 0.65 : 1
+  const minTotal = Math.round((band.dailyMin * scale) / 5000) * 5000
+  const maxTotal = Math.round((band.dailyMax * scale) / 5000) * 5000
   const suggested = Math.round(((minTotal + maxTotal) / 2) / 5000) * 5000
+  const minLogicalWage = safeHours >= 6 ? 50000 : 35000
   return {
     minTotal,
     maxTotal,
     suggested,
-    note: rate.note,
+    minLogicalWage,
+    unitSuffix: '/ hari',
+    note: band.note,
   }
 }
 
@@ -347,7 +535,7 @@ const INITIAL_COMMUNITY_USERS: CommunityUser[] = [
     accountStatus: 'active',
     avgRating: 4.8,
     totalCompletedJobs: 12,
-    skills: ['Tukang Bangunan/Cat'],
+    skills: ['Tukang Bangunan & Cat'],
   },
   {
     id: 'wrk-rudi',
@@ -358,7 +546,7 @@ const INITIAL_COMMUNITY_USERS: CommunityUser[] = [
     accountStatus: 'active',
     avgRating: 4.9,
     totalCompletedJobs: 23,
-    skills: ['Tukang Bangunan/Cat', 'Listrik & Pipa'],
+    skills: ['Tukang Bangunan & Cat', 'Listrik, Pipa & Pompa Air'],
   },
   {
     id: 'wrk-slamet',
@@ -369,7 +557,7 @@ const INITIAL_COMMUNITY_USERS: CommunityUser[] = [
     accountStatus: 'active',
     avgRating: 4.6,
     totalCompletedJobs: 9,
-    skills: ['Tukang Bangunan/Cat', 'Kebun'],
+    skills: ['Tukang Bangunan & Cat', 'Kebersihan & Potong Rumput'],
   },
   {
     id: 'usr-joko',
@@ -380,7 +568,7 @@ const INITIAL_COMMUNITY_USERS: CommunityUser[] = [
     accountStatus: 'active',
     avgRating: 3.9,
     totalCompletedJobs: 5,
-    skills: ['Angkut & Pindahan', 'Sopir Lepas'],
+    skills: ['Angkut & Pindahan', 'Sopir Lepas & Antar Barang'],
   },
 ]
 
@@ -402,8 +590,10 @@ const INITIAL_JOBS: JobPosting[] = [
       'Bayar tunai setelah selesai',
     ],
     workersNeeded: 2,
-    wagePerPerson: 120000,
-    durationHours: 4,
+    wagePerPerson: 65000,
+    wageUnit: 'borongan',
+    isNegotiable: false,
+    durationHours: 3,
     workDateLabel: 'Besok',
     workTimeLabel: '08.00 WIB',
     publicAreaLabel: 'Sewon, Bantul',
@@ -422,7 +612,7 @@ const INITIAL_JOBS: JobPosting[] = [
     employerKtpVerified: true,
     employerPhone: '0815-7812-3301',
     title: 'Perbaikan Atap Bocor & Talang',
-    category: 'Tukang Bangunan/Cat',
+    category: 'Tukang Bangunan & Cat',
     description:
       'Ganti 5 lembar genteng retak dan tambal sambungan talang depan rumah. Tangga & bahan siap.',
     agreementTerms: [
@@ -431,8 +621,10 @@ const INITIAL_JOBS: JobPosting[] = [
       'Bayar tunai setelah selesai',
     ],
     workersNeeded: 1,
-    wagePerPerson: 185000,
-    durationHours: 6,
+    wagePerPerson: 150000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 7,
     workDateLabel: 'Hari ini',
     workTimeLabel: '13.00 WIB',
     publicAreaLabel: 'Banguntapan, Bantul',
@@ -451,13 +643,15 @@ const INITIAL_JOBS: JobPosting[] = [
     employerKtpVerified: true,
     employerPhone: '0818-0411-9022',
     title: 'Bersih-Bersih Gudang UMKM',
-    category: 'Kebersihan',
+    category: 'Kebersihan & Potong Rumput',
     description:
       'Sapu, pel, dan rapikan rak kardus kemasan gudang ukuran 4x6 meter. Alat kebersihan disediakan.',
     agreementTerms: ['Alat kerja disediakan', 'Bayar tunai setelah selesai'],
     workersNeeded: 1,
-    wagePerPerson: 95000,
-    durationHours: 3,
+    wagePerPerson: 85000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 6,
     workDateLabel: 'Kemarin',
     workTimeLabel: '09.00 WIB',
     publicAreaLabel: 'Kasihan, Bantul',
@@ -474,13 +668,15 @@ const INITIAL_JOBS: JobPosting[] = [
     employerName: 'Mas Dimas Pratama',
     employerKtpVerified: true,
     employerPhone: '0821-3455-1109',
-    title: 'Pasang Stop Kontak & Kran Air',
-    category: 'Listrik & Pipa',
+    title: 'Pasang Stop Kontak & Servis Pompa Air',
+    category: 'Listrik, Pipa & Pompa Air',
     description:
-      'Tambah 2 titik stop kontak di dapur dan ganti kran wastafel yang menetes.',
+      'Tambah 2 titik stop kontak di dapur dan cek otomatis pompa air rumah yang sering mati.',
     agreementTerms: ['Alat kerja disediakan', 'Transfer setelah selesai'],
     workersNeeded: 1,
-    wagePerPerson: 140000,
+    wagePerPerson: 125000,
+    wageUnit: 'borongan',
+    isNegotiable: true,
     durationHours: 3,
     workDateLabel: 'Hari ini',
     workTimeLabel: '15.30 WIB',
@@ -499,13 +695,15 @@ const INITIAL_JOBS: JobPosting[] = [
     employerKtpVerified: true,
     employerPhone: '0812-1190-7743',
     title: 'Sopir Lepas Antar Barang Toko',
-    category: 'Sopir Lepas',
+    category: 'Sopir Lepas & Antar Barang',
     description:
       'Bawa mobil boks L300 antar pesanan sembako dalam kota. Wajib punya SIM A aktif.',
     agreementTerms: ['Makan ditanggung', 'Bayar tunai setelah selesai'],
     workersNeeded: 1,
-    wagePerPerson: 200000,
-    durationHours: 8,
+    wagePerPerson: 25000,
+    wageUnit: 'per_jam',
+    isNegotiable: true,
+    durationHours: 6,
     workDateLabel: 'Besok',
     workTimeLabel: '07.30 WIB',
     publicAreaLabel: 'Umbulharjo, Yogyakarta',
@@ -522,8 +720,8 @@ const INITIAL_JOBS: JobPosting[] = [
     employerName: 'Ibu Sri Wahyuni',
     employerKtpVerified: true,
     employerPhone: '0856-4309-1280',
-    title: 'Babat Rumput & Rapikan Taman',
-    category: 'Kebun',
+    title: 'Babat Rumput & Rapikan Halaman',
+    category: 'Kebersihan & Potong Rumput',
     description:
       'Potong rumput halaman depan dan pangkas dahan mangga. Mesin potong rumput tersedia.',
     agreementTerms: [
@@ -532,8 +730,10 @@ const INITIAL_JOBS: JobPosting[] = [
       'Bayar tunai setelah selesai',
     ],
     workersNeeded: 1,
-    wagePerPerson: 110000,
-    durationHours: 4,
+    wagePerPerson: 85000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 6,
     workDateLabel: 'Lusa',
     workTimeLabel: '07.00 WIB',
     publicAreaLabel: 'Depok, Sleman',
@@ -547,23 +747,25 @@ const INITIAL_JOBS: JobPosting[] = [
     id: 'job-7',
     refCode: 'KJ-2612-115',
     employerId: 'emp-agus',
-    employerName: 'Pak Agus Santoso',
+    employerName: 'Kedai Es Teh Nusantara',
     employerKtpVerified: true,
     employerPhone: '0817-2601-5534',
-    title: 'Cat Ulang Pagar Besi & Teras',
-    category: 'Tukang Bangunan/Cat',
+    title: 'Bantu Jaga Stan & Siapkan Bahan',
+    category: 'Bantu UMKM / Jaga Stan',
     description:
-      'Cat ulang pagar besi panjang 5 meter dan tembok teras depan. Cat & kuas sudah dibelikan.',
+      'Membantu menjaga stan minuman, melayani pembeli, dan membereskan peralatan saat tutup.',
     agreementTerms: [
-      'Alat kerja disediakan',
       'Makan ditanggung',
+      'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
     workersNeeded: 1,
-    wagePerPerson: 175000,
-    durationHours: 6,
+    wagePerPerson: 90000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 7,
     workDateLabel: 'Sabtu',
-    workTimeLabel: '08.00 WIB',
+    workTimeLabel: '10.00 WIB',
     publicAreaLabel: 'Mlati, Sleman',
     exactAddress: 'Jl. Magelang Km 6, Sinduadi, Mlati, Sleman',
     coordinates: { lat: -7.7441, lng: 110.3549 },
@@ -575,25 +777,159 @@ const INITIAL_JOBS: JobPosting[] = [
     id: 'job-8',
     refCode: 'KJ-2612-119',
     employerId: 'emp-rina',
-    employerName: 'Kantor Notaris Rina',
+    employerName: 'Ibu Rina Kartika',
     employerKtpVerified: true,
     employerPhone: '0811-2509-8871',
-    title: 'Angkut Meja & Rak Arsip Kantor',
-    category: 'Angkut & Pindahan',
+    title: 'Cuci & Setrika Pakaian Harian',
+    category: 'Cuci & Setrika Harian',
     description:
-      'Butuh 1 orang bantu pindahkan 3 meja kerja dan rak arsip dari lantai 1 ke lantai 2.',
-    agreementTerms: ['Minum disediakan', 'Transfer setelah selesai'],
+      'Bantu cuci dan setrika pakaian keluarga sekitar 2 keranjang. Setrika dan deterjen tersedia.',
+    agreementTerms: ['Alat kerja disediakan', 'Minum disediakan', 'Bayar tunai setelah selesai'],
     workersNeeded: 1,
-    wagePerPerson: 160000,
+    wagePerPerson: 55000,
+    wageUnit: 'borongan',
+    isNegotiable: false,
     durationHours: 4,
     workDateLabel: 'Besok',
+    workTimeLabel: '09.00 WIB',
+    publicAreaLabel: 'Panggungharjo, Sewon',
+    exactAddress: 'Dusun Sawit RT 02, Panggungharjo, Sewon, Bantul',
+    coordinates: { lat: -7.8491, lng: 110.3692 },
+    distanceKm: 1.3,
+    status: 'open',
+    createdAt: '3 jam lalu',
+  },
+  {
+    id: 'job-9',
+    refCode: 'KJ-2612-120',
+    employerId: 'emp-bambang',
+    employerName: 'Warung Bu Tin',
+    employerKtpVerified: true,
+    employerPhone: '0822-4190-3321',
+    title: 'Kurir & Ojek Belanja Pasar Pagi',
+    category: 'Kurir / Ojek Belanja',
+    description:
+      'Bantu belanjakan bahan sayur segar di Pasar Bantul dan antar ke warung menggunakan motor pribadi.',
+    agreementTerms: ['Minum disediakan', 'Bayar tunai setelah selesai'],
+    workersNeeded: 1,
+    wagePerPerson: 22000,
+    wageUnit: 'per_jam',
+    isNegotiable: true,
+    durationHours: 3,
+    workDateLabel: 'Hari ini',
+    workTimeLabel: '06.00 WIB',
+    publicAreaLabel: 'Sewon, Bantul',
+    exactAddress: 'Jl. Parangtritis Km 5, Sewon, Bantul',
+    coordinates: { lat: -7.8511, lng: 110.3662 },
+    distanceKm: 1.5,
+    status: 'open',
+    urgent: true,
+    createdAt: '2 jam lalu',
+  },
+  {
+    id: 'job-10',
+    refCode: 'KJ-2612-121',
+    employerId: 'emp-farhan',
+    employerName: 'Keluarga Pak Farhan',
+    employerKtpVerified: true,
+    employerPhone: '0816-7732-0944',
+    title: 'Cuci & Cek Freon 2 Unit AC Kamar',
+    category: 'Servis AC & Elektronik',
+    description:
+      'Cuci indoor & outdoor 2 unit AC 1/2 PK serta pengecekan tekanan freon.',
+    agreementTerms: ['Minum disediakan', 'Transfer setelah selesai'],
+    workersNeeded: 1,
+    wagePerPerson: 145000,
+    wageUnit: 'borongan',
+    isNegotiable: true,
+    durationHours: 3,
+    workDateLabel: 'Besok',
     workTimeLabel: '10.00 WIB',
+    publicAreaLabel: 'Kasihan, Bantul',
+    exactAddress: 'Perum Tirtonirmolo Blok C7, Kasihan, Bantul',
+    coordinates: { lat: -7.8321, lng: 110.3489 },
+    distanceKm: 2.1,
+    status: 'open',
+    createdAt: '4 jam lalu',
+  },
+  {
+    id: 'job-11',
+    refCode: 'KJ-2612-124',
+    employerId: 'emp-darma',
+    employerName: 'Katering Mbak Yuni',
+    employerKtpVerified: true,
+    employerPhone: '0852-9100-4455',
+    title: 'Asisten Hajatan & Cuci Piring',
+    category: 'Asisten Hajatan / Katering',
+    description:
+      'Membantu penataan meja prasmanan, isi ulang lauk, dan cuci peralatan makan saat acara syukuran.',
+    agreementTerms: ['Makan ditanggung', 'Minum disediakan', 'Bayar tunai setelah selesai'],
+    workersNeeded: 2,
+    wagePerPerson: 95000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 8,
+    workDateLabel: 'Minggu',
+    workTimeLabel: '07.00 WIB',
+    publicAreaLabel: 'Banguntapan, Bantul',
+    exactAddress: 'Dusun Jurugentong, Banguntapan, Bantul',
+    coordinates: { lat: -7.8085, lng: 110.4041 },
+    distanceKm: 4.9,
+    status: 'open',
+    createdAt: '5 jam lalu',
+  },
+  {
+    id: 'job-12',
+    refCode: 'KJ-2612-125',
+    employerId: 'emp-gudang',
+    employerName: 'Gudang Beras Makmur',
+    employerKtpVerified: true,
+    employerPhone: '0813-5521-9980',
+    title: 'Bongkar Muat Karung Beras 25 Kg',
+    category: 'Bongkar Muat Gudang',
+    description:
+      'Bongkar muat karung beras dari truk ke palet gudang bersama 2 rekan lainnya.',
+    agreementTerms: ['Makan ditanggung', 'Minum disediakan', 'Bayar tunai setelah selesai'],
+    workersNeeded: 2,
+    wagePerPerson: 105000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 7,
+    workDateLabel: 'Besok',
+    workTimeLabel: '07.30 WIB',
     publicAreaLabel: 'Gamping, Sleman',
     exactAddress: 'Jl. Wates Km 4, Ambarketawang, Gamping, Sleman',
     coordinates: { lat: -7.7988, lng: 110.3204 },
-    distanceKm: 13.4,
+    distanceKm: 6.4,
     status: 'open',
-    createdAt: '7 jam lalu',
+    createdAt: '6 jam lalu',
+  },
+  {
+    id: 'job-13',
+    refCode: 'KJ-2612-126',
+    employerId: 'emp-teguh',
+    employerName: 'Pak Teguh Santoso',
+    employerKtpVerified: true,
+    employerPhone: '0878-3902-1140',
+    title: 'Tenaga Serabutan Rapikan Garasi',
+    category: 'Tenaga Serabutan Umum',
+    description:
+      'Bantu susun rak barang bekas, bersihkan garasi, dan buang kardus lama ke titik kumpul RT.',
+    agreementTerms: ['Makan ditanggung', 'Alat kerja disediakan', 'Bayar tunai setelah selesai'],
+    workersNeeded: 1,
+    wagePerPerson: 80000,
+    wageUnit: 'harian',
+    isNegotiable: true,
+    durationHours: 6,
+    workDateLabel: 'Hari ini',
+    workTimeLabel: '09.00 WIB',
+    publicAreaLabel: 'Panggungharjo, Sewon',
+    exactAddress: 'Dusun Pelemsewu, Panggungharjo, Sewon, Bantul',
+    coordinates: { lat: -7.8415, lng: 110.3602 },
+    distanceKm: 0.7,
+    status: 'open',
+    urgent: true,
+    createdAt: '30 menit lalu',
   },
   {
     id: 'job-emp-1',
@@ -603,7 +939,7 @@ const INITIAL_JOBS: JobPosting[] = [
     employerKtpVerified: false,
     employerPhone: '0812-2745-8810',
     title: 'Cat Pagar Depan & Ganti Keran Halaman',
-    category: 'Tukang Bangunan/Cat',
+    category: 'Tukang Bangunan & Cat',
     description:
       'Cat ulang pagar kayu sepanjang 4 meter dan pasang 1 keran taman baru. Cat dan kuas sudah tersedia.',
     agreementTerms: [
@@ -612,8 +948,10 @@ const INITIAL_JOBS: JobPosting[] = [
       'Bayar tunai setelah selesai',
     ],
     workersNeeded: 1,
-    wagePerPerson: 145000,
-    durationHours: 4,
+    wagePerPerson: 140000,
+    wageUnit: 'harian',
+    isNegotiable: false,
+    durationHours: 6,
     workDateLabel: 'Sabtu',
     workTimeLabel: '08.30 WIB',
     publicAreaLabel: 'Panggungharjo, Sewon',
@@ -622,6 +960,66 @@ const INITIAL_JOBS: JobPosting[] = [
     distanceKm: 0.3,
     status: 'open',
     createdAt: 'Baru saja',
+  },
+  {
+    id: 'job-hist-1',
+    refCode: 'KJ-2612-062',
+    employerId: 'emp-hendro',
+    employerName: 'Pak Hendro Prasetyo',
+    employerKtpVerified: true,
+    employerPhone: '0813-2841-1122',
+    title: 'Perbaikan Genteng Bocor & Talang Air',
+    category: 'Tukang Bangunan & Cat',
+    description:
+      'Ganti 6 buah genteng pecah dan bersihkan sumbatan daun pada talang teras.',
+    agreementTerms: [
+      'Alat kerja disediakan',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    workersNeeded: 1,
+    wagePerPerson: 135000,
+    wageUnit: 'borongan',
+    isNegotiable: false,
+    durationHours: 4,
+    workDateLabel: '5 hari lalu',
+    workTimeLabel: '08.00 WIB',
+    publicAreaLabel: 'Banguntapan, Bantul',
+    exactAddress: 'Jl. Wonocatur No. 18, Banguntapan, Bantul',
+    coordinates: { lat: -7.8104, lng: 110.4021 },
+    distanceKm: 2.3,
+    status: 'completed',
+    createdAt: '5 hari lalu',
+  },
+  {
+    id: 'job-hist-2',
+    refCode: 'KJ-2612-041',
+    employerId: 'emp-sari',
+    employerName: 'Ibu Sari Wulandari',
+    employerKtpVerified: true,
+    employerPhone: '0819-3310-7740',
+    title: 'Bantu Pindahan Perabot Kontrakan',
+    category: 'Angkut & Pindahan',
+    description:
+      'Angkut lemari pakaian, kasur, dan 8 kardus barang ke rumah kontrakan baru berjarak 500 meter.',
+    agreementTerms: [
+      'Makan ditanggung',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    workersNeeded: 2,
+    wagePerPerson: 60000,
+    wageUnit: 'borongan',
+    isNegotiable: false,
+    durationHours: 3,
+    workDateLabel: '1 minggu lalu',
+    workTimeLabel: '09.00 WIB',
+    publicAreaLabel: 'Sewon, Bantul',
+    exactAddress: 'Dusun Glugo RT 03, Panggungharjo, Sewon, Bantul',
+    coordinates: { lat: -7.8482, lng: 110.3595 },
+    distanceKm: 1.1,
+    status: 'completed',
+    createdAt: '1 minggu lalu',
   },
 ]
 
@@ -638,7 +1036,7 @@ const INITIAL_DEALS: JobDeal[] = [
     workerNote: 'Saya siap datang pukul 07.50 WIB, lokasi dekat dari rumah.',
     distanceKm: 1.8,
     status: 'accepted',
-    agreedWage: 120000,
+    agreedWage: 65000,
     agreedTerms: [
       'Makan ditanggung',
       'Minum disediakan',
@@ -658,7 +1056,7 @@ const INITIAL_DEALS: JobDeal[] = [
     workerNote: 'Siap bantu rapikan gudang sampai tuntas.',
     distanceKm: 0.9,
     status: 'completed',
-    agreedWage: 95000,
+    agreedWage: 85000,
     agreedTerms: ['Alat kerja disediakan', 'Bayar tunai setelah selesai'],
     checkedInAt: '2 hari lalu, 08.55 WIB',
     completedAt: '2 hari lalu, 12.10 WIB',
@@ -682,7 +1080,7 @@ const INITIAL_DEALS: JobDeal[] = [
     workerNote: 'Biasa mengerjakan cat pagar besi dan kayu, rumah saya di Kasihan.',
     distanceKm: 1.4,
     status: 'pending',
-    agreedWage: 145000,
+    agreedWage: 140000,
     agreedTerms: [
       'Alat kerja disediakan',
       'Minum disediakan',
@@ -702,13 +1100,69 @@ const INITIAL_DEALS: JobDeal[] = [
     workerNote: 'Lokasi saya satu kelurahan di Panggungharjo, siap pagi jam 08.00.',
     distanceKm: 0.7,
     status: 'pending',
-    agreedWage: 145000,
+    agreedWage: 140000,
     agreedTerms: [
       'Alat kerja disediakan',
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
     createdAt: '10 menit lalu',
+  },
+  {
+    id: 'deal-hist-1',
+    refNumber: 'KJ-2612-062',
+    jobId: 'job-hist-1',
+    workerId: 'user-budi',
+    workerName: 'Budi Santoso',
+    workerKtpStatus: 'unverified',
+    workerAvgRating: 4.9,
+    workerCompletedJobs: 14,
+    workerNote: 'Saya biasa pasang genteng dan cek talang air rumah.',
+    distanceKm: 2.3,
+    status: 'completed',
+    agreedWage: 135000,
+    agreedTerms: [
+      'Alat kerja disediakan',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    checkedInAt: '5 hari lalu, 07.55 WIB',
+    completedAt: '5 hari lalu, 11.45 WIB',
+    review: {
+      rating: 5,
+      tags: ['Tepat Waktu', 'Jujur & Amanah'],
+      comment: 'Datang sebelum jam 8, talang langsung lancar dan atap tidak bocor lagi.',
+      submittedAt: '5 hari lalu, 12.00 WIB',
+    },
+    createdAt: '5 hari lalu',
+  },
+  {
+    id: 'deal-hist-2',
+    refNumber: 'KJ-2612-041',
+    jobId: 'job-hist-2',
+    workerId: 'user-budi',
+    workerName: 'Budi Santoso',
+    workerKtpStatus: 'unverified',
+    workerAvgRating: 4.9,
+    workerCompletedJobs: 14,
+    workerNote: 'Siap bantu angkat barang dengan hati-hati.',
+    distanceKm: 1.1,
+    status: 'completed',
+    agreedWage: 60000,
+    agreedTerms: [
+      'Makan ditanggung',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    checkedInAt: '1 minggu lalu, 08.50 WIB',
+    completedAt: '1 minggu lalu, 13.00 WIB',
+    review: {
+      rating: 5,
+      tags: ['Kerja Rapi', 'Tepat Waktu', 'Jujur & Amanah'],
+      comment: 'Sangat amanah dan hati-hati membawa barang pecah belah.',
+      submittedAt: '1 minggu lalu, 13.15 WIB',
+    },
+    createdAt: '1 minggu lalu',
   },
 ]
 
@@ -807,13 +1261,31 @@ const INITIAL_REPORTS: DisputeReport[] = [
   },
 ]
 
-const STORAGE_KEY = 'kerjain_demo_state_v1'
+const INITIAL_JOB_REPORTS: JobListingReport[] = [
+  {
+    id: 'jrep-1',
+    jobId: 'job-12',
+    jobRefCode: 'KJ-2612-125',
+    jobTitle: 'Bongkar Muat Karung Beras 25 Kg',
+    employerName: 'Gudang Beras Makmur',
+    wageSummary: 'Rp105.000 / hari (7 jam)',
+    reporterName: 'Pak Slamet Riyadi',
+    reason: 'Deskripsi tidak jelas',
+    note: 'Mohon diperjelas perkiraan jumlah karung atau truk yang harus dibongkar agar pekerja tidak kaget di lokasi.',
+    status: 'open',
+    createdAt: 'Kemarin, 16.15 WIB',
+  },
+]
+
+const STORAGE_KEY = 'kerjain_demo_state_v2'
 let isApplyingExternalStorage = false
 let hasRegisteredStorageListener = false
 
 function createInitialUser(): UserProfile {
   return {
     id: 'user-budi',
+    workerCode: 'KJ-ID-2026-084',
+    checkInRate: 98,
     name: 'Budi Santoso',
     email: 'budi.santoso@gmail.com',
     phone: '0812-2745-8810',
@@ -823,12 +1295,12 @@ function createInitialUser(): UserProfile {
     ktpStatus: 'unverified',
     ktpNumberMasked: '',
     accountStatus: 'active',
-    avgRating: 4.8,
+    avgRating: 4.9,
     totalCompletedJobs: 14,
     appreciationTags: [
-      { label: 'Tepat Waktu', count: 11 },
+      { label: 'Tepat Waktu', count: 12 },
       { label: 'Kerja Rapi', count: 9 },
-      { label: 'Ramah & Jujur', count: 8 },
+      { label: 'Jujur & Amanah', count: 8 },
     ],
     isAdmin: false,
     isLoggedIn: true,
@@ -840,7 +1312,7 @@ function createInitialPrefs(): WorkerPreferences {
   return {
     isAvailableToday: true,
     isAllAround: false,
-    skills: ['Angkut & Pindahan', 'Kebersihan'],
+    skills: ['Angkut & Pindahan', 'Kebersihan & Potong Rumput'],
     everyDay: true,
     availableDays: [...DAY_NAMES],
     workRadiusKm: 5,
@@ -866,6 +1338,9 @@ export function useKerjaInState() {
   const deals = useState<JobDeal[]>('kj-deals', () => cloneData(INITIAL_DEALS))
   const chats = useState<ChatRoom[]>('kj-chats', () => cloneData(INITIAL_CHATS))
   const reports = useState<DisputeReport[]>('kj-reports', () => cloneData(INITIAL_REPORTS))
+  const jobReports = useState<JobListingReport[]>('kj-job-reports', () =>
+    cloneData(INITIAL_JOB_REPORTS),
+  )
   const runtimeConfig = useRuntimeConfig()
   const isDemoMode = computed(() => Boolean(runtimeConfig.public.demoMode))
   const isStorageHydrated = useState<boolean>('kj-storage-hydrated', () => false)
@@ -1165,6 +1640,8 @@ export function useKerjaInState() {
           : ['Bayar tunai setelah selesai'],
       workersNeeded: input.workersNeeded,
       wagePerPerson: input.wagePerPerson,
+      wageUnit: input.wageUnit,
+      isNegotiable: input.isNegotiable,
       durationHours: input.durationHours,
       workDateLabel: input.workDateLabel,
       workTimeLabel: input.workTimeLabel,
@@ -1218,6 +1695,15 @@ export function useKerjaInState() {
         d.workerId === currentUser.value.id &&
         d.status !== 'cancelled',
     )
+  }
+
+  function getRemainingQuota(job: JobPosting): number {
+    const filledCount = deals.value.filter(
+      d =>
+        d.jobId === job.id &&
+        (d.status === 'accepted' || d.status === 'in_progress' || d.status === 'completed'),
+    ).length
+    return Math.max(0, job.workersNeeded - filledCount)
   }
 
   function applyToJob(job: JobPosting, workerNote = '') {
@@ -1547,6 +2033,54 @@ export function useKerjaInState() {
     showFeedback(`Laporan ${report.refNumber} ditandai selesai.`, 'success')
   }
 
+  function reportJobListing(jobId: string, reason: string, note: string) {
+    const targetJob = jobs.value.find(j => j.id === jobId)
+    if (!targetJob) return null
+
+    const newReport: JobListingReport = {
+      id: `jrep-${Date.now()}`,
+      jobId: targetJob.id,
+      jobRefCode: targetJob.refCode,
+      jobTitle: targetJob.title,
+      employerName: targetJob.employerName,
+      wageSummary: `${formatWageWithUnit(targetJob.wagePerPerson, targetJob.wageUnit)} (${targetJob.durationHours} jam)`,
+      reporterName: currentUser.value.name,
+      reason,
+      note: note.trim() || 'Dilaporkan oleh pengguna karena indikasi ketidaksesuaian.',
+      status: 'open',
+      createdAt: `Hari ini, ${nowTimeLabel()}`,
+    }
+
+    jobReports.value = [newReport, ...jobReports.value]
+    showFeedback(
+      `Laporan lowongan "${targetJob.title}" terkirim ke Panel Moderasi Admin.`,
+      'warning',
+    )
+    return newReport
+  }
+
+  function adminTakedownJob(reportId: string) {
+    const report = jobReports.value.find(r => r.id === reportId)
+    if (!report) return
+    report.status = 'taken_down'
+    report.adminActionNote = `Lowongan diturunkan oleh Admin pada ${nowTimeLabel()}`
+
+    const targetJob = jobs.value.find(j => j.id === report.jobId)
+    if (targetJob) {
+      targetJob.status = 'taken_down'
+    }
+
+    showFeedback(`Lowongan "${report.jobTitle}" berhasil diturunkan dari daftar publik.`, 'warning')
+  }
+
+  function adminDismissJobReport(reportId: string) {
+    const report = jobReports.value.find(r => r.id === reportId)
+    if (!report) return
+    report.status = 'dismissed'
+    report.adminActionNote = `Laporan diabaikan oleh Admin pada ${nowTimeLabel()}`
+    showFeedback(`Laporan untuk "${report.jobTitle}" ditandai diabaikan.`, 'info')
+  }
+
   function persistStateToStorage() {
     if (!import.meta.client || isApplyingExternalStorage) return
     try {
@@ -1558,6 +2092,7 @@ export function useKerjaInState() {
         deals: deals.value,
         chats: chats.value,
         reports: reports.value,
+        jobReports: jobReports.value,
         userMode: userMode.value,
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
@@ -1577,17 +2112,30 @@ export function useKerjaInState() {
         deals: JobDeal[]
         chats: ChatRoom[]
         reports: DisputeReport[]
+        jobReports: JobListingReport[]
         userMode: UserMode
       }>
 
       isApplyingExternalStorage = true
-      if (parsed.currentUser) currentUser.value = parsed.currentUser
+      if (parsed.currentUser) {
+        currentUser.value = {
+          ...createInitialUser(),
+          ...parsed.currentUser,
+        }
+      }
       if (Array.isArray(parsed.communityUsers)) communityUsers.value = parsed.communityUsers
       if (parsed.workerPrefs) workerPrefs.value = parsed.workerPrefs
-      if (Array.isArray(parsed.jobs)) jobs.value = parsed.jobs
+      if (Array.isArray(parsed.jobs)) {
+        jobs.value = parsed.jobs.map(j => ({
+          ...j,
+          wageUnit: j.wageUnit || 'harian',
+          isNegotiable: Boolean(j.isNegotiable),
+        }))
+      }
       if (Array.isArray(parsed.deals)) deals.value = parsed.deals
       if (Array.isArray(parsed.chats)) chats.value = parsed.chats
       if (Array.isArray(parsed.reports)) reports.value = parsed.reports
+      if (Array.isArray(parsed.jobReports)) jobReports.value = parsed.jobReports
       if (parsed.userMode) userMode.value = parsed.userMode
     } catch {
       // Abaikan jika data localStorage rusak
@@ -1609,7 +2157,7 @@ export function useKerjaInState() {
     }
 
     watch(
-      [currentUser, communityUsers, workerPrefs, jobs, deals, chats, reports, userMode],
+      [currentUser, communityUsers, workerPrefs, jobs, deals, chats, reports, jobReports, userMode],
       () => {
         if (!isApplyingExternalStorage) {
           syncSessionCookie()
@@ -1633,6 +2181,7 @@ export function useKerjaInState() {
           deals.value = cloneData(INITIAL_DEALS)
           chats.value = cloneData(INITIAL_CHATS)
           reports.value = cloneData(INITIAL_REPORTS)
+          jobReports.value = cloneData(INITIAL_JOB_REPORTS)
           userMode.value = 'pekerja'
           nextTick(() => {
             isApplyingExternalStorage = false
@@ -1675,6 +2224,7 @@ export function useKerjaInState() {
     deals.value = cloneData(INITIAL_DEALS)
     chats.value = cloneData(INITIAL_CHATS)
     reports.value = cloneData(INITIAL_REPORTS)
+    jobReports.value = cloneData(INITIAL_JOB_REPORTS)
     userMode.value = 'pekerja'
     searchQuery.value = ''
     selectedCategoryFilter.value = 'Semua'
@@ -1689,7 +2239,7 @@ export function useKerjaInState() {
 
     return jobs.value
       .filter((job) => {
-        if (job.status === 'completed') {
+        if (job.status === 'completed' || job.status === 'taken_down') {
           return false
         }
         if (!includeOutsideRadius.value && job.distanceKm > radiusLimit) {
@@ -1755,6 +2305,7 @@ export function useKerjaInState() {
     deals,
     chats,
     reports,
+    jobReports,
     filteredJobs,
     myWorkerDeals,
     myPostedJobs,
@@ -1786,6 +2337,7 @@ export function useKerjaInState() {
     logoutUser,
     createJob,
     getUserDealForJob,
+    getRemainingQuota,
     applyToJob,
     acceptApplicantDeal,
     checkInDeal,
@@ -1798,6 +2350,9 @@ export function useKerjaInState() {
     adminToggleAccountStatus,
     adminSendOfficialWarning,
     adminResolveReport,
+    reportJobListing,
+    adminTakedownJob,
+    adminDismissJobReport,
     isDemoMode,
     isProfileComplete,
     sessionCookie,

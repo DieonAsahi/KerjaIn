@@ -32,7 +32,7 @@ const isAllAround = ref(workerPrefs.value.isAllAround)
 const selectedSkills = ref<SkillCategory[]>(
   workerPrefs.value.skills.length > 0
     ? [...workerPrefs.value.skills]
-    : ['Angkut & Pindahan', 'Kebersihan'],
+    : ['Angkut & Pindahan', 'Kebersihan & Potong Rumput'],
 )
 const everyDay = ref(workerPrefs.value.everyDay)
 const availableDays = ref<DayName[]>([...workerPrefs.value.availableDays])
@@ -138,14 +138,14 @@ function handleSubmit() {
             <h2 class="text-base font-semibold text-[#111827]">
               Identitas & Kontak
             </h2>
-            <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+            <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
               Nomor WhatsApp dan alamat lengkap hanya dibuka setelah kesepakatan kerja disetujui.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="ob-name" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="ob-name" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Nama Lengkap
               </label>
               <input
@@ -153,34 +153,34 @@ function handleSubmit() {
                 v-model="fullName"
                 type="text"
                 placeholder="Contoh: Budi Santoso"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
             </div>
 
             <div>
-              <label for="ob-phone" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="ob-phone" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Nomor WhatsApp
               </label>
               <input
                 id="ob-phone"
                 v-model="phoneWhatsapp"
                 type="tel"
-                inputmode="tel"
+                inputmode="numeric"
                 placeholder="0812-xxxx-xxxx"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="ob-area" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="ob-area" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Kelurahan / Kecamatan
               </label>
               <select
                 id="ob-area"
                 v-model="selectedPreset"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
                 <option
                   v-for="preset in AREA_PRESETS"
@@ -193,7 +193,7 @@ function handleSubmit() {
             </div>
 
             <div>
-              <label for="ob-address" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="ob-address" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Alamat / Patokan
               </label>
               <input
@@ -201,20 +201,20 @@ function handleSubmit() {
                 v-model="exactAddress"
                 type="text"
                 placeholder="Jl. Parangtritis Km 4.5, Gang Melati"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
             </div>
           </div>
         </section>
 
         <!-- Bagian 2: Keahlian & Kesiapan Kerja -->
-        <section class="p-5 sm:p-6 space-y-5">
+        <section class="p-5 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h2 class="text-base font-semibold text-[#111827]">
                 Keahlian & Kesiapan Kerja
               </h2>
-              <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+              <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
                 Pilih bidang pekerjaan, hari aktif, dan jarak notifikasi.
               </p>
             </div>
@@ -259,9 +259,9 @@ function handleSubmit() {
           </div>
 
           <!-- Hari Siap Kerja -->
-          <div class="space-y-2.5">
+          <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-[#111827]">
+              <span class="block text-sm font-medium text-[#111827]">
                 Hari Siap Kerja
               </span>
               <button
@@ -297,8 +297,8 @@ function handleSubmit() {
           </div>
 
           <!-- Radius 1–10 km -->
-          <div class="space-y-2">
-            <span class="block text-xs font-medium text-[#111827]">
+          <div>
+            <span class="block text-sm font-medium text-[#111827] mb-1.5">
               Radius Jarak Notifikasi
             </span>
             <div class="grid grid-cols-4 gap-2">
@@ -326,14 +326,14 @@ function handleSubmit() {
             <h2 class="text-base font-semibold text-[#111827]">
               Verifikasi KTP (Opsional)
             </h2>
-            <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+            <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
               Anda dapat melengkapi dokumen KTP sekarang atau nanti melalui menu Profil.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="ob-nik" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="ob-nik" class="block text-sm font-medium text-[#111827] mb-1.5">
                 4 Digit Terakhir NIK
               </label>
               <input
@@ -343,15 +343,15 @@ function handleSubmit() {
                 inputmode="numeric"
                 maxlength="4"
                 placeholder="Contoh: 8810"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
             </div>
 
             <div>
-              <span class="block text-xs font-medium text-[#111827] mb-1.5">
+              <span class="block text-sm font-medium text-[#111827] mb-1.5">
                 Unggah Foto KTP
               </span>
-              <label class="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:bg-gray-100 text-xs font-medium text-[#111827] flex items-center justify-center gap-2 cursor-pointer transition-colors">
+              <label class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:bg-gray-100 text-xs font-medium text-[#111827] flex items-center justify-center gap-2 cursor-pointer transition-colors">
                 <Upload class="w-4 h-4 text-[#6B7280] shrink-0" />
                 <span class="truncate">{{ ktpFileName || 'Pilih berkas foto KTP' }}</span>
                 <input type="file" accept="image/*" class="hidden" @change="handleKtpFile">
@@ -361,7 +361,7 @@ function handleSubmit() {
         </section>
 
         <!-- Aksi Sejajar di Bawah -->
-        <div class="p-5 sm:p-6 bg-[#F8F8F6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="p-5 sm:p-6 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6 bg-[#F8F8F6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <NuxtLink
             to="/login"
             class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#111827] text-xs sm:text-sm font-medium inline-flex items-center justify-center transition-colors"

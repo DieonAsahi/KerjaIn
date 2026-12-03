@@ -171,18 +171,19 @@ function handleSend() {
 
         <!-- Input Kirim Pesan -->
         <form
-          class="p-3 border-t border-[#E5E7EB] bg-white flex items-center gap-2"
+          class="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3 border-t border-[#E5E7EB] bg-white flex items-center gap-2.5"
           @submit.prevent="handleSend"
         >
           <input
             v-model="draftMessage"
             type="text"
+            aria-label="Tulis pesan singkat"
             placeholder="Tulis pesan singkat..."
-            class="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
+            class="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
           >
           <button
             type="submit"
-            class="min-w-[44px] min-h-[44px] px-3.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
+            class="min-w-[44px] min-h-[44px] px-4 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
             aria-label="Kirim pesan"
           >
             <Send class="w-4 h-4" />

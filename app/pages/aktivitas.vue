@@ -488,91 +488,105 @@ function submitReport() {
         aria-modal="true"
         @click.self="reviewModalDeal = null"
       >
-        <div class="w-full md:max-w-xl bg-white rounded-t-xl md:rounded-xl md:my-auto border border-[#E5E7EB] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-semibold text-[#111827]">
-                Selesaikan & Beri Ulasan
-              </h2>
-              <p class="text-xs font-normal text-[#6B7280]">
-                Ref {{ reviewModalDeal.refNumber }}
-              </p>
+        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+          <!-- Header Sticky -->
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-[#111827]">
+                  Selesaikan & Beri Ulasan
+                </h2>
+                <p class="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
+                  Ref {{ reviewModalDeal.refNumber }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                aria-label="Tutup modal ulasan"
+                @click="reviewModalDeal = null"
+              >
+                <X class="w-5 h-5 text-[#6B7280]" />
+              </button>
             </div>
+          </div>
+
+          <!-- Body Scrollable -->
+          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-[#111827] mb-1.5">
+                  Nilai Pengalaman Kerja (1–5 Bintang)
+                </label>
+                <div class="flex items-center gap-2">
+                  <button
+                    v-for="star in [1, 2, 3, 4, 5]"
+                    :key="star"
+                    type="button"
+                    class="min-w-[44px] min-h-[44px] rounded-lg border flex items-center justify-center transition-colors"
+                    :class="
+                      star <= reviewRating
+                        ? 'bg-[#F0F7F6] border-[#0F5C54]'
+                        : 'bg-white border-[#E5E7EB]'
+                    "
+                    @click="reviewRating = star"
+                  >
+                    <Star
+                      class="w-5 h-5"
+                      :class="star <= reviewRating ? 'fill-[#0F5C54] text-[#0F5C54]' : 'text-gray-300'"
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-[#111827] mb-1.5">
+                  Pilih Tag Apresiasi
+                </label>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    v-for="tag in APPRECIATION_TAG_OPTIONS"
+                    :key="tag"
+                    type="button"
+                    class="min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium transition-colors"
+                    :class="
+                      reviewTags.includes(tag)
+                        ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                        : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                    "
+                    @click="toggleReviewTag(tag)"
+                  >
+                    {{ tag }}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="rev-comment" class="block text-sm font-medium text-[#111827] mb-1.5">
+                  Catatan Singkat (Opsional)
+                </label>
+                <textarea
+                  id="rev-comment"
+                  v-model="reviewComment"
+                  rows="2"
+                  placeholder="Contoh: Pembayaran lancar sesuai kesepakatan dan tuan rumah ramah."
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Sticky -->
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
             <button
               type="button"
-              class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
-              @click="reviewModalDeal = null"
+              class="w-full min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+              @click="submitReview"
             >
-              <X class="w-5 h-5 text-[#6B7280]" />
+              Simpan & Selesaikan Pekerjaan
             </button>
           </div>
-
-          <div class="space-y-2">
-            <label class="block text-xs font-medium text-[#111827]">
-              Nilai Pengalaman Kerja (1–5 Bintang)
-            </label>
-            <div class="flex items-center gap-2">
-              <button
-                v-for="star in [1, 2, 3, 4, 5]"
-                :key="star"
-                type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg border flex items-center justify-center transition-colors"
-                :class="
-                  star <= reviewRating
-                    ? 'bg-[#F0F7F6] border-[#0F5C54]'
-                    : 'bg-white border-[#E5E7EB]'
-                "
-                @click="reviewRating = star"
-              >
-                <Star
-                  class="w-5 h-5"
-                  :class="star <= reviewRating ? 'fill-[#0F5C54] text-[#0F5C54]' : 'text-gray-300'"
-                />
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <label class="block text-xs font-medium text-[#111827]">
-              Pilih Tag Apresiasi
-            </label>
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-for="tag in APPRECIATION_TAG_OPTIONS"
-                :key="tag"
-                type="button"
-                class="min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium transition-colors"
-                :class="
-                  reviewTags.includes(tag)
-                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                    : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
-                "
-                @click="toggleReviewTag(tag)"
-              >
-                {{ tag }}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#111827] mb-1.5">
-              Catatan Singkat (Opsional)
-            </label>
-            <textarea
-              v-model="reviewComment"
-              rows="2"
-              placeholder="Contoh: Pembayaran lancar sesuai kesepakatan dan tuan rumah ramah."
-              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
-            />
-          </div>
-
-          <button
-            type="button"
-            class="w-full min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
-            @click="submitReview"
-          >
-            Simpan & Selesaikan Pekerjaan
-          </button>
         </div>
       </div>
     </Teleport>
@@ -586,69 +600,88 @@ function submitReport() {
         aria-modal="true"
         @click.self="reportModalDeal = null"
       >
-        <div class="w-full md:max-w-xl bg-white rounded-t-xl md:rounded-xl md:my-auto border border-[#E5E7EB] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-semibold text-[#111827]">
-                Laporkan Masalah Kerja
-              </h2>
-              <p class="text-xs font-normal text-[#6B7280]">
-                Ref {{ reportModalDeal.refNumber }} • Akan ditinjau Admin KerjaIn
-              </p>
+        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+          <!-- Header Sticky -->
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-[#111827]">
+                  Laporkan Masalah Kerja
+                </h2>
+                <p class="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
+                  Ref {{ reportModalDeal.refNumber }} • Akan ditinjau Admin KerjaIn
+                </p>
+              </div>
+              <button
+                type="button"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                aria-label="Tutup modal laporan"
+                @click="reportModalDeal = null"
+              >
+                <X class="w-5 h-5 text-[#6B7280]" />
+              </button>
             </div>
+          </div>
+
+          <!-- Body Scrollable -->
+          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1">
+            <div
+              v-if="reportError"
+              role="alert"
+              class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700"
+            >
+              {{ reportError }}
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+              <div>
+                <label for="rep-deal-reason" class="block text-sm font-medium text-[#111827] mb-1.5">
+                  Jenis Masalah
+                </label>
+                <select
+                  id="rep-deal-reason"
+                  v-model="reportReason"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                >
+                  <option
+                    v-for="reason in REPORT_REASON_OPTIONS"
+                    :key="reason"
+                    :value="reason"
+                  >
+                    {{ reason }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label for="rep-deal-chronology" class="block text-sm font-medium text-[#111827] mb-1.5">
+                  Kronologi Kejadian
+                </label>
+                <textarea
+                  id="rep-deal-chronology"
+                  v-model="reportChronology"
+                  rows="3"
+                  placeholder="Jelaskan urutan kejadian, jam, dan kendala yang dialami..."
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                />
+                <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                  Minimal 8 karakter agar Admin dapat memverifikasi kronologi.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Sticky -->
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
             <button
               type="button"
-              class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
-              @click="reportModalDeal = null"
+              class="w-full min-h-[44px] rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium text-sm transition-colors"
+              @click="submitReport"
             >
-              <X class="w-5 h-5 text-[#6B7280]" />
+              Kirim Laporan ke Admin KerjaIn
             </button>
           </div>
-
-          <div
-            v-if="reportError"
-            class="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700"
-          >
-            {{ reportError }}
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#111827] mb-1.5">
-              Jenis Masalah
-            </label>
-            <select
-              v-model="reportReason"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827]"
-            >
-              <option
-                v-for="reason in REPORT_REASON_OPTIONS"
-                :key="reason"
-                :value="reason"
-              >
-                {{ reason }}
-              </option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#111827] mb-1.5">
-              Kronologi Kejadian
-            </label>
-            <textarea
-              v-model="reportChronology"
-              rows="3"
-              placeholder="Jelaskan urutan kejadian, jam, dan kendala yang dialami..."
-              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
-            />
-          </div>
-
-          <button
-            type="button"
-            class="w-full min-h-[44px] rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium text-sm transition-colors"
-            @click="submitReport"
-          >
-            Kirim Laporan ke Admin KerjaIn
-          </button>
         </div>
       </div>
     </Teleport>

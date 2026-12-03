@@ -6,6 +6,7 @@ import {
   Briefcase,
   CheckCircle2,
   Clock,
+  Flag,
   Lock,
   MapPin,
   MessageCircle,
@@ -15,7 +16,11 @@ import {
   Unlock,
   Users,
 } from 'lucide-vue-next'
-import { formatDistanceKm, formatRupiah } from '~/composables/useKerjaInState'
+import {
+  formatDistanceKm,
+  formatWageWithUnit,
+  type JobPosting,
+} from '~/composables/useKerjaInState'
 
 definePageMeta({
   middleware: 'auth',
@@ -44,6 +49,7 @@ const job = computed(() =>
 
 const workerNote = ref('')
 const previewEmployerMode = ref(false)
+const reportingJob = ref<JobPosting | null>(null)
 
 const isOwner = computed(
   () => job.value?.employerId === currentUser.value.id || previewEmployerMode.value,
@@ -126,11 +132,19 @@ function handleChat() {
 
         <!-- Ringkasan Upah & Jadwal -->
         <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1">
-          <div class="text-[11px] font-normal text-[#6B7280]">
-            Upah Bersih per Pekerja
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-normal text-[#6B7280]">
+              Upah Bersih per Pekerja
+            </span>
+            <span
+              v-if="job.isNegotiable"
+              class="text-[11px] font-medium text-[#0F5C54]"
+            >
+              Bisa diskusi di chat
+            </span>
           </div>
           <div class="text-lg font-semibold text-[#0F5C54]">
-            {{ formatRupiah(job.wagePerPerson) }}
+            {{ formatWageWithUnit(job.wagePerPerson, job.wageUnit) }}
             <span class="text-xs font-medium text-[#111827]">
               • Estimasi {{ job.durationHours }} Jam
             </span>
@@ -196,19 +210,27 @@ function handleChat() {
 
         <!-- Aksi Pekerja (jika bukan pemilik) -->
         <div v-if="!isOwner" class="space-y-3 pt-1">
-          <div v-if="!userDeal">
-            <label class="block text-xs font-medium text-[#111827] mb-1.5">
+          <div
+            v-if="job.status === 'taken_down'"
+            class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700"
+          >
+            Lowongan ini telah diturunkan oleh Admin KerjaIn karena melanggar ketentuan.
+          </div>
+
+          <div v-if="!userDeal && job.status !== 'taken_down'">
+            <label for="job-worker-note" class="block text-sm font-medium text-[#111827] mb-1.5">
               Catatan Singkat untuk Pemberi Kerja (Opsional)
             </label>
             <input
+              id="job-worker-note"
               v-model="workerNote"
               type="text"
               placeholder="Contoh: Saya bawa kunci pas sendiri dan siap datang tepat waktu"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
+              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
             >
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div v-if="job.status !== 'taken_down'" class="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors"
@@ -233,6 +255,16 @@ function handleChat() {
               <span>{{ userDeal ? 'Lamaran Terkirim' : 'Ambil Pekerjaan' }}</span>
             </button>
           </div>
+
+          <button
+            v-if="job.employerId !== currentUser.id"
+            type="button"
+            class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-red-50 hover:border-red-200 text-[#6B7280] hover:text-red-700 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+            @click="reportingJob = job"
+          >
+            <Flag class="w-3.5 h-3.5 shrink-0" />
+            <span>Laporkan Lowongan Tidak Wajar</span>
+          </button>
 
           <NuxtLink
             v-if="userDeal"
@@ -358,5 +390,10 @@ function handleChat() {
         Lihat Lowongan Aktif Lainnya
       </NuxtLink>
     </div>
+
+    <ReportJobModal
+      :job="reportingJob"
+      @close="reportingJob = null"
+    />
   </div>
 </template>

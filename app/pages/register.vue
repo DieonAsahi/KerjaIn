@@ -68,7 +68,7 @@ function handleRegister() {
 
         <form class="space-y-4" @submit.prevent="handleRegister">
           <div>
-            <label for="reg-fullname" class="block text-xs font-medium text-[#111827] mb-1.5">
+            <label for="reg-fullname" class="block text-sm font-medium text-[#111827] mb-1.5">
               Nama Lengkap
             </label>
             <input
@@ -77,13 +77,13 @@ function handleRegister() {
               type="text"
               autocomplete="name"
               placeholder="Contoh: Budi Santoso"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
+              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
             >
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="reg-username" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="reg-username" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Username
               </label>
               <input
@@ -92,12 +92,12 @@ function handleRegister() {
                 type="text"
                 autocomplete="username"
                 placeholder="budisantoso"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
             </div>
 
             <div>
-              <label for="reg-email" class="block text-xs font-medium text-[#111827] mb-1.5">
+              <label for="reg-email" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Email
               </label>
               <input
@@ -106,58 +106,60 @@ function handleRegister() {
                 type="email"
                 autocomplete="email"
                 placeholder="nama@gmail.com"
-                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
               >
             </div>
           </div>
 
-          <div>
-            <label for="reg-password" class="block text-xs font-medium text-[#111827] mb-1.5">
-              Password
-            </label>
-            <div class="relative">
-              <input
-                id="reg-password"
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                autocomplete="new-password"
-                placeholder="Minimal 8 karakter"
-                class="w-full min-h-[44px] pl-3.5 pr-12 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
-              >
-              <button
-                type="button"
-                class="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] absolute right-0 top-1/2 -translate-y-1/2"
-                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
-                @click="showPassword = !showPassword"
-              >
-                <EyeOff v-if="showPassword" class="w-4 h-4" />
-                <Eye v-else class="w-4 h-4" />
-              </button>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-password" class="block text-sm font-medium text-[#111827] mb-1.5">
+                Password
+              </label>
+              <div class="relative">
+                <input
+                  id="reg-password"
+                  v-model="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Minimal 8 karakter"
+                  class="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                >
+                <button
+                  type="button"
+                  class="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] absolute right-0 top-1/2 -translate-y-1/2"
+                  :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                  @click="showPassword = !showPassword"
+                >
+                  <EyeOff v-if="showPassword" class="w-4 h-4" />
+                  <Eye v-else class="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label for="reg-confirm-password" class="block text-xs font-medium text-[#111827] mb-1.5">
-              Konfirmasi Password
-            </label>
-            <div class="relative">
-              <input
-                id="reg-confirm-password"
-                v-model="confirmPassword"
-                :type="showConfirmPassword ? 'text' : 'password'"
-                autocomplete="new-password"
-                placeholder="Ulangi password"
-                class="w-full min-h-[44px] pl-3.5 pr-12 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827] placeholder:text-[#9CA3AF]"
-              >
-              <button
-                type="button"
-                class="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] absolute right-0 top-1/2 -translate-y-1/2"
-                :aria-label="showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'"
-                @click="showConfirmPassword = !showConfirmPassword"
-              >
-                <EyeOff v-if="showConfirmPassword" class="w-4 h-4" />
-                <Eye v-else class="w-4 h-4" />
-              </button>
+            <div>
+              <label for="reg-confirm-password" class="block text-sm font-medium text-[#111827] mb-1.5">
+                Konfirmasi Password
+              </label>
+              <div class="relative">
+                <input
+                  id="reg-confirm-password"
+                  v-model="confirmPassword"
+                  :type="showConfirmPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Ulangi password"
+                  class="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                >
+                <button
+                  type="button"
+                  class="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] absolute right-0 top-1/2 -translate-y-1/2"
+                  :aria-label="showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'"
+                  @click="showConfirmPassword = !showConfirmPassword"
+                >
+                  <EyeOff v-if="showConfirmPassword" class="w-4 h-4" />
+                  <Eye v-else class="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
