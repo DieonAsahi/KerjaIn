@@ -337,7 +337,7 @@ function handleChatClick(job: JobPosting) {
           <article
             v-for="job in displayedJobs"
             :key="job.id"
-            class="rounded-xl bg-white border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4 hover:border-gray-300 transition-colors"
+            class="rounded-xl bg-white border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
           >
             <div class="space-y-3">
               <!-- Baris Kategori, Urgensi & Jarak -->
@@ -371,10 +371,10 @@ function handleChatClick(job: JobPosting) {
               <!-- Nominal Upah, Durasi & Kuota Pekerja -->
               <div class="pt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <div>
-                  <span class="text-base font-semibold text-[#0F5C54]">
+                  <span class="text-base font-semibold text-[#0F5C54] tabular-nums">
                     {{ formatWageWithUnit(job.wagePerPerson, job.wageUnit) }}
                   </span>
-                  <span class="text-xs font-normal text-[#6B7280]">
+                  <span class="text-xs font-normal text-[#6B7280] tabular-nums">
                     • Estimasi {{ job.durationHours }} Jam
                   </span>
                   <div
@@ -384,7 +384,7 @@ function handleChatClick(job: JobPosting) {
                     Bisa diskusi di chat
                   </div>
                 </div>
-                <span class="inline-flex items-center gap-1 text-xs font-medium text-[#111827] shrink-0">
+                <span class="inline-flex items-center gap-1 text-xs font-medium text-[#111827] shrink-0 tabular-nums">
                   <Users class="w-3.5 h-3.5 text-[#0F5C54]" />
                   <span>
                     {{

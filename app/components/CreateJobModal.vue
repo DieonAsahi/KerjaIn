@@ -371,7 +371,7 @@ function handleSubmit() {
                     inputmode="numeric"
                     min="1000"
                     step="5000"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border bg-white text-sm font-semibold focus:ring-2 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border bg-white text-sm font-semibold tabular-nums focus:ring-2 focus:outline-none transition"
                     :class="
                       isWageBelowMinimum
                         ? 'border-red-300 text-red-700 focus:border-red-500 focus:ring-red-200'
@@ -419,7 +419,7 @@ function handleSubmit() {
                     <span class="text-xs font-semibold text-[#0F5C54]">
                       Kisaran Upah Wajar Indonesia
                     </span>
-                    <div class="text-sm font-semibold text-[#111827] mt-0.5">
+                    <div class="text-sm font-semibold text-[#111827] mt-0.5 tabular-nums">
                       {{ formatRupiah(wageGuide.minTotal) }} – {{ formatRupiah(wageGuide.maxTotal) }}
                       <span class="text-xs font-normal text-[#6B7280]">{{ wageGuide.unitSuffix }}</span>
                     </div>

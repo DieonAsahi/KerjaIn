@@ -3,11 +3,9 @@ import { computed, ref } from 'vue'
 import {
   Award,
   CheckCircle2,
-  ChevronRight,
   Clock,
   LogOut,
   MapPin,
-  RotateCcw,
   Share2,
   ShieldCheck,
   SlidersHorizontal,
@@ -28,13 +26,9 @@ const {
   jobs,
   deals,
   activeSkillsSummary,
-  isDemoMode,
   openSplash,
   showFeedback,
   submitKtpVerification,
-  adminApproveKtp,
-  toggleDemoAdminRole,
-  resetDemoData,
   logoutUser,
 } = useKerjaInState()
 
@@ -52,6 +46,11 @@ const activeDaysSummary = computed(() => {
     return 'Setiap Hari'
   }
   return `${workerPrefs.value.availableDays.length} hari/minggu`
+})
+
+const maxAppreciationCount = computed(() => {
+  const counts = currentUser.value.appreciationTags.map(t => t.count)
+  return Math.max(1, ...counts)
 })
 
 const completedHistory = computed(() =>
@@ -101,74 +100,74 @@ function handleLogout() {
 <template>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- KOLOM KIRI (lg:col-span-4): Kartu Paspor Kerja Digital Padat -->
+      <!-- KOLOM KIRI (lg:col-span-4): Kartu Paspor Kerja Digital -->
       <aside class="lg:col-span-4 lg:sticky lg:top-24">
         <section
           aria-labelledby="paspor-kerja-title"
           class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden"
         >
-          <!-- Aksen Atas Tipis Paspor -->
-          <div class="h-1.5 w-full bg-[#0F5C54]" />
+          <!-- Header Solid Deep Teal Paspor Kerja -->
+          <div class="bg-[#0F5C54] text-white p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium tracking-wider uppercase text-white/80">
+                PASPOR KERJA DIGITAL
+              </span>
+              <span class="text-xs font-medium text-white/90 tabular-nums">
+                {{ workerCode }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl border border-white/30 bg-white/15 text-white font-semibold text-lg flex items-center justify-center shrink-0">
+                {{ currentUser.name.charAt(0) }}
+              </div>
+              <div class="min-w-0">
+                <h1
+                  id="paspor-kerja-title"
+                  class="text-base font-semibold text-white truncate"
+                >
+                  {{ currentUser.name }}
+                </h1>
+                <p class="text-xs font-normal text-white/85 flex items-center gap-1 mt-0.5 truncate">
+                  <MapPin class="w-3.5 h-3.5 shrink-0 text-white/80" />
+                  <span class="truncate">{{ currentUser.areaLabel }}</span>
+                </p>
+              </div>
+            </div>
+          </div>
 
           <div class="p-5 space-y-4">
-            <!-- Header Identitas Paspor -->
-            <div class="space-y-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-xl bg-[#0F5C54] text-white font-semibold text-lg flex items-center justify-center shrink-0">
-                  {{ currentUser.name.charAt(0) }}
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[11px] font-medium uppercase tracking-wide text-[#0F5C54]">
-                    Paspor Kerja Digital
-                  </div>
-                  <h1
-                    id="paspor-kerja-title"
-                    class="text-base font-semibold text-[#111827] truncate"
-                  >
-                    {{ currentUser.name }}
-                  </h1>
-                  <p class="text-xs font-normal text-[#6B7280] flex items-center gap-1 mt-0.5 truncate">
-                    <MapPin class="w-3.5 h-3.5 shrink-0 text-[#6B7280]" />
-                    <span class="truncate">{{ currentUser.areaLabel }}</span>
-                  </p>
-                </div>
-              </div>
-
-              <!-- Status KTP & ID Pekerja -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E5E7EB]">
-                <span
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border"
-                  :class="
+            <!-- Status KTP -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[#6B7280]">Status Identitas</span>
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border"
+                :class="
+                  currentUser.ktpStatus === 'verified'
+                    ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+                    : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
+                "
+              >
+                <ShieldCheck
+                  v-if="currentUser.ktpStatus === 'verified'"
+                  class="w-3.5 h-3.5 shrink-0"
+                />
+                <span>
+                  {{
                     currentUser.ktpStatus === 'verified'
-                      ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
-                      : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
-                  "
-                >
-                  <ShieldCheck
-                    v-if="currentUser.ktpStatus === 'verified'"
-                    class="w-3.5 h-3.5 shrink-0"
-                  />
-                  <span>
-                    {{
-                      currentUser.ktpStatus === 'verified'
-                        ? 'KTP Terverifikasi'
-                        : currentUser.ktpStatus === 'pending'
-                          ? 'KTP Menunggu Verifikasi'
-                          : 'KTP Belum Diverifikasi'
-                    }}
-                  </span>
+                      ? 'KTP Terverifikasi'
+                      : currentUser.ktpStatus === 'pending'
+                        ? 'KTP Menunggu Verifikasi'
+                        : 'KTP Belum Diverifikasi'
+                  }}
                 </span>
-
-                <span class="text-xs font-medium text-[#6B7280] tracking-tight">
-                  ID: <span class="text-[#111827]">{{ workerCode }}</span>
-                </span>
-              </div>
+              </span>
             </div>
 
             <!-- 3 Metrik Kepercayaan Utama -->
             <div class="grid grid-cols-3 gap-2">
               <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-2.5 text-center">
-                <div class="text-base font-semibold text-[#0F5C54]">
+                <div class="text-base font-semibold text-[#0F5C54] tabular-nums">
                   {{ currentUser.totalCompletedJobs }}
                 </div>
                 <div class="text-[11px] font-normal text-[#6B7280] mt-0.5 leading-tight">
@@ -177,7 +176,7 @@ function handleLogout() {
               </div>
 
               <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-2.5 text-center">
-                <div class="text-base font-semibold text-[#111827]">
+                <div class="text-base font-semibold text-[#111827] tabular-nums">
                   {{ checkInRate }}%
                 </div>
                 <div class="text-[11px] font-normal text-[#6B7280] mt-0.5 leading-tight">
@@ -186,7 +185,7 @@ function handleLogout() {
               </div>
 
               <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-2.5 text-center">
-                <div class="text-base font-semibold text-[#111827] inline-flex items-center justify-center gap-1">
+                <div class="text-base font-semibold text-[#111827] inline-flex items-center justify-center gap-1 tabular-nums">
                   <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54] shrink-0" />
                   <span>{{ currentUser.avgRating }}</span>
                 </div>
@@ -207,20 +206,28 @@ function handleLogout() {
               </div>
             </div>
 
-            <!-- Apresiasi Warga Terverifikasi -->
-            <div class="space-y-2">
+            <!-- Apresiasi Warga Terverifikasi (Bar Visual Tipis) -->
+            <div class="space-y-2.5">
               <div class="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                 <Award class="w-4 h-4 text-[#0F5C54] shrink-0" />
                 <span>Apresiasi Warga Terverifikasi</span>
               </div>
-              <div class="space-y-1.5">
+              <div class="space-y-2.5">
                 <div
                   v-for="tag in currentUser.appreciationTags"
                   :key="tag.label"
-                  class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] text-xs"
+                  class="space-y-1"
                 >
-                  <span class="font-medium text-[#111827]">{{ tag.label }}</span>
-                  <span class="font-semibold text-[#0F5C54]">{{ tag.count }}x</span>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-medium text-[#111827]">{{ tag.label }}</span>
+                    <span class="font-semibold text-[#0F5C54] tabular-nums">{{ tag.count }}x</span>
+                  </div>
+                  <div class="h-1.5 w-full rounded-full bg-[#E5E7EB] overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-[#0F5C54] transition-all duration-300"
+                      :style="{ width: `${Math.max(12, Math.round((tag.count / maxAppreciationCount) * 100))}%` }"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -288,7 +295,7 @@ function handleLogout() {
             <h2 class="text-sm font-semibold text-[#111827]">
               Riwayat Pekerjaan & Ulasan Warga
             </h2>
-            <span class="text-xs font-normal text-[#6B7280]">
+            <span class="text-xs font-normal text-[#6B7280] tabular-nums">
               {{ completedHistory.length }} riwayat tercatat
             </span>
           </div>
@@ -297,7 +304,7 @@ function handleLogout() {
             <article
               v-for="item in completedHistory"
               :key="item.deal.id"
-              class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-3.5"
+              class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-3.5 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
             >
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -323,11 +330,11 @@ function handleLogout() {
                 </div>
 
                 <div class="text-right shrink-0">
-                  <div class="text-sm font-semibold text-[#0F5C54]">
+                  <div class="text-sm font-semibold text-[#0F5C54] tabular-nums">
                     {{ formatRupiah(item.deal.agreedWage) }}
                   </div>
                   <div class="text-[11px] font-medium text-[#6B7280]">
-                    Selesai
+                    Selesai • Lunas
                   </div>
                 </div>
               </div>
@@ -338,7 +345,7 @@ function handleLogout() {
                 class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-2"
               >
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="inline-flex items-center gap-1 text-xs font-semibold text-[#111827]">
+                  <div class="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] tabular-nums">
                     <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
                     <span>{{ item.deal.review.rating }}.0 / 5.0</span>
                   </div>
@@ -409,8 +416,8 @@ function handleLogout() {
               <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1 text-xs text-[#111827]">
                 <div class="text-[#6B7280]">Kontak & Preferensi</div>
                 <div>Email: <span class="font-medium">{{ currentUser.email }}</span></div>
-                <div>WhatsApp: <span class="font-medium">{{ currentUser.phone }}</span></div>
-                <div>Radius: <span class="font-medium">{{ workerPrefs.workRadiusKm }} km</span> • {{ activeDaysSummary }}</div>
+                <div>WhatsApp: <span class="font-medium tabular-nums">{{ currentUser.phone }}</span></div>
+                <div>Radius: <span class="font-medium tabular-nums">{{ workerPrefs.workRadiusKm }} km</span> • {{ activeDaysSummary }}</div>
               </div>
             </div>
 
@@ -433,7 +440,7 @@ function handleLogout() {
             </div>
           </div>
 
-          <!-- Form Verifikasi KTP (Terstandarisasi) -->
+          <!-- Form Verifikasi KTP (Bersih Tanpa Simulasi Admin) -->
           <div class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
             <div>
               <h2 class="text-sm font-semibold text-[#111827]">
@@ -465,7 +472,7 @@ function handleLogout() {
                     inputmode="numeric"
                     maxlength="4"
                     placeholder="8810"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition tabular-nums"
                   >
                   <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
                     Digunakan sebagai kode verifikasi identitas warga.
@@ -487,80 +494,12 @@ function handleLogout() {
                 </div>
               </div>
 
-              <div class="grid gap-3" :class="isDemoMode ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'">
-                <button
-                  type="button"
-                  class="min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-xs sm:text-sm font-medium transition-colors"
-                  @click="handleSubmitKtp"
-                >
-                  {{ currentUser.ktpStatus === 'pending' ? 'Kirim Ulang KTP' : 'Ajukan Verifikasi' }}
-                </button>
-                <button
-                  v-if="isDemoMode"
-                  type="button"
-                  class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs sm:text-sm font-medium transition-colors"
-                  @click="adminApproveKtp(currentUser.id)"
-                >
-                  Simulasikan Disetujui
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Kontrol Demo Admin & Reset Data -->
-          <div
-            v-if="isDemoMode"
-            class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-4"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-[#111827]">
-                  Hak Akses Admin (Simulasi)
-                </div>
-                <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
-                  Aktifkan untuk pengujian peran admin di Panel Moderasi.
-                </p>
-              </div>
-
               <button
                 type="button"
-                role="switch"
-                :aria-checked="currentUser.isAdmin"
-                class="min-h-[44px] min-w-[82px] px-3 rounded-lg border text-xs font-medium shrink-0 transition-colors"
-                :class="
-                  currentUser.isAdmin
-                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                    : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#111827]'
-                "
-                @click="toggleDemoAdminRole"
+                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
+                @click="handleSubmitKtp"
               >
-                {{ currentUser.isAdmin ? 'Aktif' : 'Nonaktif' }}
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <NuxtLink
-                to="/admin"
-                class="min-h-[44px] rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-gray-100 transition-colors"
-              >
-                <div>
-                  <div class="text-xs font-semibold text-[#111827]">
-                    Panel Moderasi Admin
-                  </div>
-                  <div class="text-[11px] font-normal text-[#6B7280]">
-                    Tinjau laporan, KTP, & lowongan
-                  </div>
-                </div>
-                <ChevronRight class="w-4 h-4 text-[#6B7280] shrink-0" />
-              </NuxtLink>
-
-              <button
-                type="button"
-                class="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] font-medium text-xs flex items-center justify-center gap-2 transition-colors"
-                @click="resetDemoData"
-              >
-                <RotateCcw class="w-4 h-4 text-[#6B7280]" />
-                <span>Reset Data Demo</span>
+                {{ currentUser.ktpStatus === 'pending' ? 'Kirim Ulang Dokumen KTP' : 'Ajukan Verifikasi KTP' }}
               </button>
             </div>
           </div>

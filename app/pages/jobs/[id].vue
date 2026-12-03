@@ -143,9 +143,9 @@ function handleChat() {
               Bisa diskusi di chat
             </span>
           </div>
-          <div class="text-lg font-semibold text-[#0F5C54]">
+          <div class="text-lg font-semibold text-[#0F5C54] tabular-nums">
             {{ formatWageWithUnit(job.wagePerPerson, job.wageUnit) }}
-            <span class="text-xs font-medium text-[#111827]">
+            <span class="text-xs font-medium text-[#111827] tabular-nums">
               • Estimasi {{ job.durationHours }} Jam
             </span>
           </div>

@@ -57,7 +57,7 @@ function handleSend() {
           v-for="room in chats"
           :key="room.id"
           type="button"
-          class="w-full min-h-[56px] rounded-xl border p-3.5 text-left flex items-center justify-between gap-3 transition-colors"
+          class="w-full min-h-[56px] rounded-xl border p-3.5 text-left flex items-center justify-between gap-3 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
           :class="
             activeRoom?.id === room.id
               ? 'bg-[#F0F7F6] border-[#0F5C54]'

@@ -412,6 +412,13 @@ export const APPRECIATION_TAG_OPTIONS: string[] = [
   'Sesuai Kesepakatan',
 ]
 
+export const WORKER_REVIEW_TAG_OPTIONS: string[] = [
+  'Tepat Waktu',
+  'Kerja Rapi',
+  'Jujur & Amanah',
+  'Komunikasi Baik',
+]
+
 export const REPORT_REASON_OPTIONS: string[] = [
   'Upah tidak sesuai kesepakatan',
   'Pekerjaan berbeda dari deskripsi',
@@ -1079,13 +1086,14 @@ const INITIAL_DEALS: JobDeal[] = [
     workerCompletedJobs: 23,
     workerNote: 'Biasa mengerjakan cat pagar besi dan kayu, rumah saya di Kasihan.',
     distanceKm: 1.4,
-    status: 'pending',
+    status: 'in_progress',
     agreedWage: 140000,
     agreedTerms: [
       'Alat kerja disediakan',
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
+    checkedInAt: 'Hari ini, 08.25 WIB',
     createdAt: '25 menit lalu',
   },
   {
@@ -1277,7 +1285,7 @@ const INITIAL_JOB_REPORTS: JobListingReport[] = [
   },
 ]
 
-const STORAGE_KEY = 'kerjain_demo_state_v2'
+const STORAGE_KEY = 'kerjain_demo_state_v3'
 let isApplyingExternalStorage = false
 let hasRegisteredStorageListener = false
 
@@ -1814,28 +1822,54 @@ export function useKerjaInState() {
 
     const job = jobs.value.find(j => j.id === target.jobId)
     if (job) {
-      job.status = 'completed'
-    }
-
-    // Perbarui rekam jejak digital pengguna aktif
-    const prevTotal = currentUser.value.totalCompletedJobs
-    const newTotal = prevTotal + 1
-    currentUser.value.avgRating = Number(
-      ((currentUser.value.avgRating * prevTotal + payload.rating) / newTotal).toFixed(1),
-    )
-    currentUser.value.totalCompletedJobs = newTotal
-
-    for (const tag of payload.tags) {
-      const existingTag = currentUser.value.appreciationTags.find(t => t.label === tag)
-      if (existingTag) {
-        existingTag.count += 1
-      } else {
-        currentUser.value.appreciationTags.push({ label: tag, count: 1 })
+      const remainingActive = deals.value.filter(
+        d => d.jobId === job.id && (d.status === 'accepted' || d.status === 'in_progress'),
+      ).length
+      if (job.workersNeeded <= 1 || remainingActive === 0) {
+        job.status = 'completed'
       }
     }
 
+    if (target.workerId === currentUser.value.id) {
+      // Perbarui rekam jejak digital pekerja aktif
+      const prevTotal = currentUser.value.totalCompletedJobs
+      const newTotal = prevTotal + 1
+      currentUser.value.avgRating = Number(
+        ((currentUser.value.avgRating * prevTotal + payload.rating) / newTotal).toFixed(1),
+      )
+      currentUser.value.totalCompletedJobs = newTotal
+
+      for (const tag of payload.tags) {
+        const existingTag = currentUser.value.appreciationTags.find(t => t.label === tag)
+        if (existingTag) {
+          existingTag.count += 1
+        } else {
+          currentUser.value.appreciationTags.push({ label: tag, count: 1 })
+        }
+      }
+
+      showFeedback(
+        `Pekerjaan ${target.refNumber} selesai & ulasan tersimpan ke rekam jejak digital.`,
+        'success',
+      )
+      return
+    }
+
+    // Pemilik lowongan mengonfirmasi pekerjaan selesai & mengulas pekerja
+    const communityWorker = communityUsers.value.find(u => u.id === target.workerId)
+    if (communityWorker) {
+      const prevTotal = communityWorker.totalCompletedJobs
+      const newTotal = prevTotal + 1
+      communityWorker.avgRating = Number(
+        ((communityWorker.avgRating * prevTotal + payload.rating) / newTotal).toFixed(1),
+      )
+      communityWorker.totalCompletedJobs = newTotal
+      target.workerAvgRating = communityWorker.avgRating
+      target.workerCompletedJobs = communityWorker.totalCompletedJobs
+    }
+
     showFeedback(
-      `Pekerjaan ${target.refNumber} selesai & ulasan tersimpan ke rekam jejak digital.`,
+      `Pekerjaan ${target.workerName} (${target.refNumber}) dikonfirmasi selesai & lunas. Ulasan tersimpan.`,
       'success',
     )
   }
