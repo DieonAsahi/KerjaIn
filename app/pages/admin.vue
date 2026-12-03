@@ -11,7 +11,7 @@ import {
 } from 'lucide-vue-next'
 
 definePageMeta({
-  middleware: 'admin',
+  middleware: ['auth', 'admin'],
 })
 
 const router = useRouter()
@@ -47,7 +47,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
 </script>
 
 <template>
-  <div v-if="currentUser.isAdmin" class="px-4 py-4 space-y-5">
+  <div v-if="currentUser.isAdmin" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
     <div class="flex items-center justify-between gap-2">
       <NuxtLink
         to="/profil"
@@ -72,8 +72,9 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
       </p>
     </div>
 
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- 1. Laporan Komplain Masuk -->
-    <section class="space-y-3">
+    <section class="lg:col-span-7 space-y-3">
       <h2 class="text-sm font-semibold text-[#1C1B18]">
         1. Laporan Komplain Masuk ({{ reports.length }})
       </h2>
@@ -167,7 +168,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
     </section>
 
     <!-- 2. Verifikasi KTP & Kontrol Akun -->
-    <section class="space-y-3">
+    <section class="lg:col-span-5 space-y-3">
       <h2 class="text-sm font-semibold text-[#1C1B18]">
         2. Antrean Verifikasi KTP & Status Akun
       </h2>
@@ -258,5 +259,6 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
         </div>
       </div>
     </section>
+    </div>
   </div>
 </template>

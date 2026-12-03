@@ -17,6 +17,10 @@ import {
 } from 'lucide-vue-next'
 import { formatDistanceKm, formatRupiah } from '~/composables/useKerjaInState'
 
+definePageMeta({
+  middleware: 'auth',
+})
+
 const route = useRoute()
 const router = useRouter()
 
@@ -70,7 +74,7 @@ function handleChat() {
 </script>
 
 <template>
-  <div class="px-4 py-4 space-y-5">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
     <!-- Navigasi Kembali -->
     <div class="flex items-center justify-between gap-2">
       <NuxtLink
@@ -97,8 +101,11 @@ function handleChat() {
     </div>
 
     <!-- Jika Lowongan Ditemukan -->
-    <template v-if="job">
-      <section class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-4">
+    <div v-if="job" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section
+        class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-4"
+        :class="isOwner ? 'lg:col-span-7' : 'lg:col-span-8 lg:col-start-3'"
+      >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-2.5 py-1 rounded-lg bg-[#EDF5F4] border border-[#AED4CE] text-[#0F5C54] text-xs font-medium">
             {{ job.category }}
@@ -238,7 +245,7 @@ function handleChat() {
       </section>
 
       <!-- Panel Daftar Pelamar untuk Pemberi Kerja -->
-      <section v-if="isOwner" class="space-y-3">
+      <section v-if="isOwner" class="lg:col-span-5 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-semibold text-[#1C1B18] flex items-center gap-1.5">
             <Users class="w-4 h-4 text-[#0F5C54]" />
@@ -330,7 +337,7 @@ function handleChat() {
           Belum ada pekerja yang melamar lowongan ini. Pekerja di sekitar {{ job.publicAreaLabel }} sedang menerima notifikasi.
         </div>
       </section>
-    </template>
+    </div>
 
     <!-- Jika ID Tidak Valid / Lowongan Tidak Ditemukan / Kedaluwarsa -->
     <div

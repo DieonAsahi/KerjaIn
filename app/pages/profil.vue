@@ -14,6 +14,10 @@ import {
   Upload,
 } from 'lucide-vue-next'
 
+definePageMeta({
+  middleware: 'auth',
+})
+
 const router = useRouter()
 
 const {
@@ -51,7 +55,9 @@ function handleLogout() {
 </script>
 
 <template>
-  <div class="px-4 py-4 space-y-5">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 space-y-5">
     <!-- Kartu Profil & Rekam Jejak Digital -->
     <section class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -163,13 +169,16 @@ function handleLogout() {
         </button>
 
         <NuxtLink
-          to="/login"
+          to="/onboarding-profil"
           class="min-h-[44px] px-3 py-2 rounded-xl border border-[#E5E2DC] bg-white text-[#1C1B18] text-xs font-medium flex items-center justify-center"
         >
           Ubah Alamat
         </NuxtLink>
       </div>
     </section>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
 
     <!-- Form Unggah / Simulasi Verifikasi KTP -->
     <section class="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3.5">
@@ -301,5 +310,7 @@ function handleLogout() {
       <LogOut class="w-4 h-4" />
       <span>Keluar & Ganti Akun Google</span>
     </button>
+      </div>
+    </div>
   </div>
 </template>

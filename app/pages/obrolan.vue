@@ -8,6 +8,10 @@ import {
   ShieldCheck,
 } from 'lucide-vue-next'
 
+definePageMeta({
+  middleware: 'auth',
+})
+
 const {
   chats,
   activeChatRoomId,
@@ -36,18 +40,19 @@ function handleSend() {
 </script>
 
 <template>
-  <div class="px-4 py-4 space-y-5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
     <div>
-      <h1 class="text-lg font-semibold text-[#1C1B18]">
+      <h1 class="text-lg sm:text-xl font-semibold text-[#1C1B18]">
         Obrolan Internal
       </h1>
-      <p class="text-xs font-normal text-[#5C5850] mt-0.5">
+      <p class="text-xs sm:text-sm font-normal text-[#5C5850] mt-0.5">
         Komunikasi aman tanpa perlu membagikan nomor WhatsApp sebelum kesepakatan terkunci.
       </p>
     </div>
 
-    <!-- Daftar Ruang Percakapan -->
-    <section aria-label="Daftar Percakapan" class="space-y-2">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+      <!-- Daftar Ruang Percakapan -->
+      <section aria-label="Daftar Percakapan" class="md:col-span-4 space-y-2.5">
       <button
         v-for="room in chats"
         :key="room.id"
@@ -109,7 +114,7 @@ function handleSend() {
     <!-- Jendela Percakapan Aktif -->
     <section
       v-if="activeRoom"
-      class="rounded-2xl bg-white border border-[#E5E2DC] overflow-hidden flex flex-col"
+      class="md:col-span-8 rounded-2xl bg-white border border-[#E5E2DC] overflow-hidden flex flex-col"
     >
       <div class="px-4 py-3 border-b border-[#E5E2DC] bg-[#FAF8F3] flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -124,7 +129,7 @@ function handleSend() {
       </div>
 
       <!-- Daftar Pesan -->
-      <div class="p-4 space-y-3 max-h-[340px] overflow-y-auto bg-[#F6F5F1]">
+      <div class="p-4 space-y-3 min-h-[300px] max-h-[420px] overflow-y-auto bg-[#F6F5F1]">
         <div
           v-for="msg in activeRoom.messages"
           :key="msg.id"
@@ -189,5 +194,6 @@ function handleSend() {
         </button>
       </form>
     </section>
+    </div>
   </div>
 </template>

@@ -123,18 +123,18 @@ function handleSubmit() {
     >
       <div
         v-if="isCreateJobOpen"
-        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end sm:items-center justify-center font-sans"
+        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end md:items-center justify-center md:p-4 font-sans"
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-job-title"
         @click.self="closeCreateJobModal"
       >
         <div
-          class="w-full max-w-[440px] max-h-[94vh] bg-white rounded-t-2xl sm:rounded-2xl border border-[#E5E2DC] flex flex-col overflow-hidden"
+          class="w-full md:max-w-xl max-h-[92vh] bg-white rounded-t-2xl md:rounded-2xl md:my-auto border border-[#E5E2DC] flex flex-col overflow-hidden"
         >
           <!-- Header -->
           <div class="px-4 pt-3 pb-3 border-b border-[#E5E2DC] bg-white shrink-0">
-            <div class="w-10 h-1 rounded-full bg-[#D6D1C7] mx-auto mb-2.5 sm:hidden" />
+            <div class="w-10 h-1 rounded-full bg-[#D6D1C7] mx-auto mb-2.5 md:hidden" />
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h2
@@ -408,7 +408,7 @@ function handleSubmit() {
               </div>
             </div>
 
-            <div class="pt-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div class="pt-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-1">
               <button
                 type="submit"
                 class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"

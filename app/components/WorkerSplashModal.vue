@@ -120,18 +120,18 @@ function handleSave() {
     >
       <div
         v-if="isSplashOpen"
-        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end sm:items-center justify-center font-sans"
+        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end md:items-center justify-center md:p-4 font-sans"
         role="dialog"
         aria-modal="true"
         aria-labelledby="splash-modal-title"
         @click.self="closeSplash"
       >
         <div
-          class="w-full max-w-[440px] max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden border border-[#E5E2DC]"
+          class="w-full md:max-w-xl max-h-[92vh] bg-white rounded-t-2xl md:rounded-2xl md:my-auto flex flex-col overflow-hidden border border-[#E5E2DC]"
         >
-          <!-- Header Bottom Sheet -->
+          <!-- Header Bottom Sheet / Dialog -->
           <div class="px-4 pt-3 pb-3 border-b border-[#E5E2DC] bg-white shrink-0">
-            <div class="w-10 h-1 rounded-full bg-[#D6D1C7] mx-auto mb-2.5 sm:hidden" />
+            <div class="w-10 h-1 rounded-full bg-[#D6D1C7] mx-auto mb-2.5 md:hidden" />
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h2
@@ -313,7 +313,7 @@ function handleSave() {
           </div>
 
           <!-- d. Tombol Simpan & Lewati -->
-          <div class="px-4 pt-3.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E2DC] bg-white space-y-2 shrink-0">
+          <div class="px-4 pt-3.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3.5 border-t border-[#E5E2DC] bg-white space-y-2 shrink-0">
             <button
               type="button"
               class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors"

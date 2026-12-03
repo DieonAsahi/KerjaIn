@@ -1,11 +1,15 @@
 export default defineNuxtRouteMiddleware(() => {
-  // Saat SSR awal, tunggu hidrasi client agar localStorage state demo dapat dibaca sebelum validasi
-  if (import.meta.server) return
+  const { currentUser, sessionCookie, initPersistedState, showFeedback } = useKerjaInState()
 
-  const { currentUser, initPersistedState, showFeedback } = useKerjaInState()
-  initPersistedState()
+  if (import.meta.client) {
+    initPersistedState()
+  }
 
-  if (!currentUser.value.isAdmin) {
+  const isAdmin = import.meta.client
+    ? currentUser.value.isAdmin
+    : Boolean(sessionCookie.value?.isAdmin || currentUser.value.isAdmin)
+
+  if (!isAdmin) {
     showFeedback(
       'Akses ditolak: Halaman Panel Admin hanya tersedia untuk akun Admin KerjaIn.',
       'warning',

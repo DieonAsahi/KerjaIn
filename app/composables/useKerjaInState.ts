@@ -61,6 +61,7 @@ export interface UserProfile {
   appreciationTags: AppreciationCount[]
   isAdmin: boolean
   isLoggedIn: boolean
+  hasCompletedProfileOnboarding: boolean
 }
 
 export interface CommunityUser {
@@ -813,11 +814,11 @@ let hasRegisteredStorageListener = false
 function createInitialUser(): UserProfile {
   return {
     id: 'user-budi',
-    name: 'Budi Santoso',
-    email: 'budi.santoso@gmail.com',
-    phone: '0812-2745-8810',
+    name: '',
+    email: '',
+    phone: '',
     areaLabel: 'Panggungharjo, Sewon',
-    exactAddress: 'Jl. Parangtritis Km 4.5, Gang Melati No. 12, Panggungharjo, Sewon, Bantul',
+    exactAddress: '',
     coordinates: { lat: -7.8442, lng: 110.3638 },
     ktpStatus: 'unverified',
     ktpNumberMasked: '',
@@ -830,7 +831,8 @@ function createInitialUser(): UserProfile {
       { label: 'Ramah & Jujur', count: 8 },
     ],
     isAdmin: false,
-    isLoggedIn: true,
+    isLoggedIn: false,
+    hasCompletedProfileOnboarding: false,
   }
 }
 
@@ -838,7 +840,7 @@ function createInitialPrefs(): WorkerPreferences {
   return {
     isAvailableToday: true,
     isAllAround: false,
-    skills: ['Angkut & Pindahan', 'Kebersihan'],
+    skills: [],
     everyDay: true,
     availableDays: [...DAY_NAMES],
     workRadiusKm: 5,
@@ -867,6 +869,38 @@ export function useKerjaInState() {
   const runtimeConfig = useRuntimeConfig()
   const isDemoMode = computed(() => Boolean(runtimeConfig.public.demoMode))
   const isStorageHydrated = useState<boolean>('kj-storage-hydrated', () => false)
+
+  const sessionCookie = useCookie<{
+    isLoggedIn: boolean
+    isProfileComplete: boolean
+    isAdmin: boolean
+  } | null>('kerjain_session', {
+    default: () => null,
+    sameSite: 'lax',
+    path: '/',
+  })
+
+  const isProfileComplete = computed(() => {
+    const u = currentUser.value
+    const p = workerPrefs.value
+    const hasIdentity =
+      u.name.trim().length >= 3 &&
+      u.phone.trim().length >= 8 &&
+      u.areaLabel.trim().length > 0 &&
+      u.exactAddress.trim().length >= 5
+    const hasWorkPrefs = p.isAllAround || p.skills.length > 0
+    return Boolean(u.hasCompletedProfileOnboarding && hasIdentity && hasWorkPrefs)
+  })
+
+  function syncSessionCookie() {
+    sessionCookie.value = currentUser.value.isLoggedIn
+      ? {
+          isLoggedIn: true,
+          isProfileComplete: isProfileComplete.value,
+          isAdmin: currentUser.value.isAdmin,
+        }
+      : null
+  }
 
   const userMode = useState<UserMode>('kj-user-mode', () => 'pekerja')
   const gpsActive = useState<boolean>('kj-gps-active', () => true)
@@ -907,6 +941,19 @@ export function useKerjaInState() {
   }
 
   function openCreateJobModal() {
+    if (!currentUser.value.isLoggedIn) {
+      showFeedback('Silakan masuk terlebih dahulu sebelum menawarkan pekerjaan.', 'warning')
+      navigateTo('/login')
+      return
+    }
+    if (!isProfileComplete.value) {
+      showFeedback(
+        'Lengkapi identitas profil Anda terlebih dahulu sebelum menawarkan pekerjaan.',
+        'warning',
+      )
+      navigateTo('/onboarding-profil')
+      return
+    }
     isCreateJobOpen.value = true
   }
 
@@ -971,6 +1018,98 @@ export function useKerjaInState() {
     )
   }
 
+  function loginOrRegister(payload: {
+    mode: 'login' | 'register'
+    name?: string
+    email: string
+  }) {
+    const cleanEmail = payload.email.trim() || 'budi.santoso@gmail.com'
+    const cleanName = payload.name?.trim() || ''
+
+    if (payload.mode === 'register') {
+      currentUser.value = {
+        ...createInitialUser(),
+        id: 'user-budi',
+        name: cleanName,
+        email: cleanEmail,
+        isLoggedIn: true,
+        hasCompletedProfileOnboarding: false,
+      }
+      workerPrefs.value = createInitialPrefs()
+    } else {
+      currentUser.value = {
+        ...currentUser.value,
+        name: cleanName || currentUser.value.name,
+        email: cleanEmail,
+        isLoggedIn: true,
+      }
+    }
+
+    syncSessionCookie()
+    persistStateToStorage()
+    showFeedback(
+      isProfileComplete.value
+        ? `Selamat datang kembali, ${currentUser.value.name}!`
+        : 'Berhasil masuk! Lengkapi identitas profil Anda terlebih dahulu untuk mulai mencari atau menawarkan kerja.',
+      'success',
+    )
+  }
+
+  function completeProfileOnboarding(payload: {
+    name: string
+    phone: string
+    areaLabel: string
+    exactAddress: string
+    coordinates: Coordinates
+    isAllAround: boolean
+    skills: SkillCategory[]
+    everyDay: boolean
+    availableDays: DayName[]
+    workRadiusKm: RadiusOption
+    nikLast4?: string
+  }) {
+    const cleanNik = (payload.nikLast4 || '').replace(/\D/g, '').slice(0, 4)
+    currentUser.value = {
+      ...currentUser.value,
+      name: payload.name.trim(),
+      phone: payload.phone.trim(),
+      areaLabel: payload.areaLabel,
+      exactAddress: payload.exactAddress.trim(),
+      coordinates: payload.coordinates,
+      isLoggedIn: true,
+      hasCompletedProfileOnboarding: true,
+      ktpStatus: cleanNik.length === 4 ? 'pending' : currentUser.value.ktpStatus,
+      ktpNumberMasked:
+        cleanNik.length === 4 ? `3402••••••••${cleanNik}` : currentUser.value.ktpNumberMasked,
+    }
+
+    workerPrefs.value = {
+      isAvailableToday: true,
+      isAllAround: payload.isAllAround,
+      skills: payload.isAllAround ? [...SKILL_CATEGORIES] : [...payload.skills],
+      everyDay: payload.everyDay,
+      availableDays: payload.everyDay ? [...DAY_NAMES] : [...payload.availableDays],
+      workRadiusKm: payload.workRadiusKm,
+      hasSavedPreferences: true,
+    }
+
+    if (import.meta.client) {
+      try {
+        localStorage.setItem('kerjain_splash_seen', '1')
+      } catch {
+        // Abaikan jika penyimpanan lokal dibatasi
+      }
+    }
+
+    recalculateDistances(payload.coordinates)
+    syncSessionCookie()
+    persistStateToStorage()
+    showFeedback(
+      `Identitas lengkap tersimpan! Selamat datang di KerjaIn, ${currentUser.value.name}.`,
+      'success',
+    )
+  }
+
   function loginWithGoogleOtp(payload: {
     name: string
     email: string
@@ -988,6 +1127,7 @@ export function useKerjaInState() {
       isLoggedIn: true,
     }
     recalculateDistances(payload.coordinates)
+    syncSessionCookie()
     showFeedback(
       `Masuk sebagai ${currentUser.value.name} • Lokasi acuan: ${payload.areaLabel}.`,
       'success',
@@ -1000,6 +1140,7 @@ export function useKerjaInState() {
     currentUser.value.coordinates = coordinates
     gpsActive.value = true
     recalculateDistances(coordinates)
+    syncSessionCookie()
     showFeedback(`Lokasi acuan diperbarui ke ${areaLabel}.`, 'success')
   }
 
@@ -1012,6 +1153,10 @@ export function useKerjaInState() {
 
   function logoutUser() {
     currentUser.value.isLoggedIn = false
+    currentUser.value.isAdmin = false
+    syncSessionCookie()
+    persistStateToStorage()
+    showFeedback('Anda telah keluar dari akun KerjaIn.', 'info')
   }
 
   function createJob(input: CreateJobInput): JobPosting {
@@ -1089,6 +1234,21 @@ export function useKerjaInState() {
   }
 
   function applyToJob(job: JobPosting, workerNote = '') {
+    if (!currentUser.value.isLoggedIn) {
+      showFeedback('Silakan masuk terlebih dahulu untuk mengambil pekerjaan.', 'warning')
+      navigateTo('/login')
+      return
+    }
+
+    if (!isProfileComplete.value) {
+      showFeedback(
+        'Lengkapi identitas profil Anda terlebih dahulu sebelum mengambil pekerjaan.',
+        'warning',
+      )
+      navigateTo('/onboarding-profil')
+      return
+    }
+
     if (currentUser.value.accountStatus === 'suspended') {
       showFeedback(
         'Akun Anda sedang dinonaktifkan sementara oleh Admin. Silakan cek Obrolan Resmi.',
@@ -1480,11 +1640,13 @@ export function useKerjaInState() {
       [currentUser, communityUsers, workerPrefs, jobs, deals, chats, reports, userMode],
       () => {
         if (!isApplyingExternalStorage) {
+          syncSessionCookie()
           persistStateToStorage()
         }
       },
       { deep: true },
     )
+    syncSessionCookie()
 
     if (!hasRegisteredStorageListener) {
       hasRegisteredStorageListener = true
@@ -1516,6 +1678,7 @@ export function useKerjaInState() {
       return
     }
     currentUser.value.isAdmin = !currentUser.value.isAdmin
+    syncSessionCookie()
     showFeedback(
       currentUser.value.isAdmin
         ? 'Hak akses Admin Demo diaktifkan. Anda sekarang dapat membuka /admin.'
@@ -1544,6 +1707,7 @@ export function useKerjaInState() {
     searchQuery.value = ''
     selectedCategoryFilter.value = 'Semua'
     includeOutsideRadius.value = false
+    syncSessionCookie()
     showFeedback('Seluruh data demo berhasil direset ke kondisi awal.', 'info')
   }
 
@@ -1663,6 +1827,10 @@ export function useKerjaInState() {
     adminSendOfficialWarning,
     adminResolveReport,
     isDemoMode,
+    isProfileComplete,
+    sessionCookie,
+    loginOrRegister,
+    completeProfileOnboarding,
     initPersistedState,
     toggleDemoAdminRole,
     resetDemoData,

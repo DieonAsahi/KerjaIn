@@ -21,6 +21,10 @@ import {
   type JobDeal,
 } from '~/composables/useKerjaInState'
 
+definePageMeta({
+  middleware: 'auth',
+})
+
 const {
   jobs,
   myWorkerDeals,
@@ -129,20 +133,20 @@ function submitReport() {
 </script>
 
 <template>
-  <div class="px-4 py-4 space-y-5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
     <!-- Header Halaman -->
-    <div class="space-y-3">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
-        <h1 class="text-lg font-semibold text-[#1C1B18]">
+        <h1 class="text-lg sm:text-xl font-semibold text-[#1C1B18]">
           Aktivitas & Kesepakatan Kerja
         </h1>
-        <p class="text-xs font-normal text-[#5C5850] mt-0.5">
+        <p class="text-xs sm:text-sm font-normal text-[#5C5850] mt-0.5">
           Kartu Kesepakatan Digital tersimpan otomatis di perangkat untuk akses saat sinyal lemah.
         </p>
       </div>
 
       <!-- Switch Lamaran Saya vs Lowongan Saya -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white border border-[#E5E2DC]">
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white border border-[#E5E2DC] md:min-w-[340px]">
         <button
           type="button"
           class="min-h-[44px] rounded-xl text-xs font-medium transition-colors"
@@ -197,7 +201,7 @@ function submitReport() {
         </button>
       </div>
 
-      <div v-if="filteredDeals.length > 0" class="space-y-4">
+      <div v-if="filteredDeals.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         <template v-for="deal in filteredDeals" :key="deal.id">
           <!-- KARTU STATUS MENUNGGU -->
           <article
@@ -428,7 +432,7 @@ function submitReport() {
     <!-- BAGIAN 2: LOWONGAN YANG SAYA TAWARKAN (PEMBERI KERJA)     -->
     <!-- ========================================================= -->
     <template v-else>
-      <div v-if="myPostedJobs.length > 0" class="space-y-3">
+      <div v-if="myPostedJobs.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <article
           v-for="myJob in myPostedJobs"
           :key="myJob.id"
@@ -483,12 +487,12 @@ function submitReport() {
     <Teleport to="body">
       <div
         v-if="reviewModalDeal"
-        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end sm:items-center justify-center font-sans"
+        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end md:items-center justify-center md:p-4 font-sans"
         role="dialog"
         aria-modal="true"
         @click.self="reviewModalDeal = null"
       >
-        <div class="w-full max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl border border-[#E5E2DC] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] space-y-4">
+        <div class="w-full md:max-w-xl bg-white rounded-t-2xl md:rounded-2xl md:my-auto border border-[#E5E2DC] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-semibold text-[#1C1B18]">
@@ -581,12 +585,12 @@ function submitReport() {
     <Teleport to="body">
       <div
         v-if="reportModalDeal"
-        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end sm:items-center justify-center font-sans"
+        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end md:items-center justify-center md:p-4 font-sans"
         role="dialog"
         aria-modal="true"
         @click.self="reportModalDeal = null"
       >
-        <div class="w-full max-w-[440px] bg-white rounded-t-2xl sm:rounded-2xl border border-[#E5E2DC] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] space-y-4">
+        <div class="w-full md:max-w-xl bg-white rounded-t-2xl md:rounded-2xl md:my-auto border border-[#E5E2DC] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-semibold text-[#1C1B18]">
