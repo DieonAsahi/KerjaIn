@@ -39,13 +39,11 @@ const {
 const sectionMode = ref<'pekerja' | 'pemberi_kerja'>('pekerja')
 const statusFilter = ref<'all' | 'pending' | 'locked' | 'completed'>('all')
 
-// Modal Ulasan
 const reviewModalDeal = ref<JobDeal | null>(null)
 const reviewRating = ref(5)
 const reviewTags = ref<string[]>(['Tepat Waktu', 'Kerja Rapi'])
 const reviewComment = ref('')
 
-// Modal Laporkan Masalah
 const reportModalDeal = ref<JobDeal | null>(null)
 const reportReason = ref(REPORT_REASON_OPTIONS[0]!)
 const reportChronology = ref('')
@@ -75,10 +73,10 @@ function statusLabel(status: ApplicationStatus): string {
 }
 
 function statusPillClass(status: ApplicationStatus): string {
-  if (status === 'accepted') return 'bg-[#EDF5F4] border-[#AED4CE] text-[#0F5C54]'
-  if (status === 'in_progress') return 'bg-[#FDF3EE] border-[#F0BEA7] text-[#C85A32]'
-  if (status === 'completed') return 'bg-[#F6F5F1] border-[#E5E2DC] text-[#1C1B18]'
-  return 'bg-[#F6F5F1] border-[#E5E2DC] text-[#5C5850]'
+  if (status === 'accepted') return 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+  if (status === 'in_progress') return 'bg-[#F8F8F6] border-[#0F5C54] text-[#0F5C54]'
+  if (status === 'completed') return 'bg-[#F8F8F6] border-[#E5E7EB] text-[#111827]'
+  return 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
 }
 
 function applicantsCountForJob(jobId: string): number {
@@ -133,27 +131,27 @@ function submitReport() {
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
     <!-- Header Halaman -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
-        <h1 class="text-lg sm:text-xl font-semibold text-[#1C1B18]">
+        <h1 class="text-lg sm:text-xl font-semibold text-[#111827]">
           Aktivitas & Kesepakatan Kerja
         </h1>
-        <p class="text-xs sm:text-sm font-normal text-[#5C5850] mt-0.5">
+        <p class="text-xs sm:text-sm font-normal text-[#6B7280] mt-0.5">
           Kartu Kesepakatan Digital tersimpan otomatis di perangkat untuk akses saat sinyal lemah.
         </p>
       </div>
 
       <!-- Switch Lamaran Saya vs Lowongan Saya -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white border border-[#E5E2DC] md:min-w-[340px]">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-[#E5E7EB] md:min-w-[340px]">
         <button
           type="button"
-          class="min-h-[44px] rounded-xl text-xs font-medium transition-colors"
+          class="min-h-[44px] rounded-lg text-xs font-medium transition-colors"
           :class="
             sectionMode === 'pekerja'
               ? 'bg-[#0F5C54] text-white'
-              : 'text-[#5C5850] hover:bg-[#F6F5F1]'
+              : 'text-[#6B7280] hover:bg-[#F8F8F6] hover:text-[#111827]'
           "
           @click="sectionMode = 'pekerja'"
         >
@@ -161,11 +159,11 @@ function submitReport() {
         </button>
         <button
           type="button"
-          class="min-h-[44px] rounded-xl text-xs font-medium transition-colors"
+          class="min-h-[44px] rounded-lg text-xs font-medium transition-colors"
           :class="
             sectionMode === 'pemberi_kerja'
               ? 'bg-[#0F5C54] text-white'
-              : 'text-[#5C5850] hover:bg-[#F6F5F1]'
+              : 'text-[#6B7280] hover:bg-[#F8F8F6] hover:text-[#111827]'
           "
           @click="sectionMode = 'pemberi_kerja'"
         >
@@ -189,11 +187,11 @@ function submitReport() {
           ]"
           :key="tab.id"
           type="button"
-          class="min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
+          class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
           :class="
             statusFilter === tab.id
               ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-              : 'bg-white border-[#E5E2DC] text-[#1C1B18]'
+              : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
           "
           @click="statusFilter = tab.id as typeof statusFilter"
         >
@@ -206,34 +204,34 @@ function submitReport() {
           <!-- KARTU STATUS MENUNGGU -->
           <article
             v-if="deal.status === 'pending'"
-            class="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3"
+            class="rounded-xl bg-white border border-[#E5E7EB] p-5 space-y-3"
           >
             <div class="flex items-center justify-between gap-2">
               <span
-                class="px-2.5 py-1 rounded-lg border text-[11px] font-medium"
+                class="px-2.5 py-1 rounded-md border text-[11px] font-medium"
                 :class="statusPillClass(deal.status)"
               >
                 {{ statusLabel(deal.status) }}
               </span>
-              <span class="text-xs font-semibold text-[#C85A32]">
+              <span class="text-xs font-semibold text-[#0F5C54]">
                 {{ formatRupiah(deal.agreedWage) }}
               </span>
             </div>
 
             <div>
-              <h2 class="text-base font-semibold text-[#1C1B18]">
+              <h2 class="text-base font-semibold text-[#111827]">
                 {{ getJobForDeal(deal.jobId)?.title || 'Pekerjaan Harian' }}
               </h2>
-              <p class="text-xs font-normal text-[#5C5850] mt-1">
+              <p class="text-xs font-normal text-[#6B7280] mt-1">
                 {{ getJobForDeal(deal.jobId)?.employerName }} • {{ getJobForDeal(deal.jobId)?.publicAreaLabel }}
               </p>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-dashed border-[#E5E2DC] text-xs text-[#5C5850]">
+            <div class="flex items-center justify-between pt-2 border-t border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
               <span>Diajukan {{ deal.createdAt }}</span>
               <NuxtLink
                 :to="`/jobs/${deal.jobId}`"
-                class="font-medium text-[#0F5C54] inline-flex items-center gap-1"
+                class="font-medium text-[#0F5C54] inline-flex items-center gap-1 min-h-[44px] px-2 hover:underline"
               >
                 <span>Detail</span>
                 <ChevronRight class="w-4 h-4" />
@@ -244,30 +242,30 @@ function submitReport() {
           <!-- KARTU PERJANJIAN KERJA DIGITAL (Model Karcis / Surat Perjanjian) -->
           <article
             v-else
-            class="rounded-2xl bg-white border border-[#D6D1C7] overflow-hidden"
+            class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden"
           >
             <!-- Bagian Atas Karcis (Identitas Surat & Stempel) -->
-            <div class="bg-[#FAF8F3] px-4 py-3.5 border-b border-dashed border-[#D6D1C7] relative">
+            <div class="bg-[#F8F8F6] px-5 py-4 border-b border-dashed border-[#E5E7EB] relative">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#5C5850]">
+                  <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#6B7280]">
                     <FileText class="w-3.5 h-3.5 text-[#0F5C54]" />
                     <span>KARTU KESEPAKATAN DIGITAL</span>
                   </div>
-                  <div class="text-xs font-semibold text-[#1C1B18] mt-0.5 tracking-wide">
+                  <div class="text-xs font-semibold text-[#111827] mt-0.5 tracking-wide">
                     No. Ref: {{ deal.refNumber }}
                   </div>
                 </div>
 
                 <!-- Stempel Status -->
                 <span
-                  class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold tracking-wide uppercase -rotate-1"
+                  class="px-2.5 py-1 rounded-md border text-[11px] font-semibold tracking-wide uppercase"
                   :class="
                     deal.status === 'accepted'
-                      ? 'bg-[#EDF5F4] border-[#0F5C54] text-[#0F5C54]'
+                      ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
                       : deal.status === 'in_progress'
-                        ? 'bg-[#FDF3EE] border-[#C85A32] text-[#C85A32]'
-                        : 'bg-white border-[#1C1B18] text-[#1C1B18]'
+                        ? 'bg-white border-[#0F5C54] text-[#0F5C54]'
+                        : 'bg-white border-[#E5E7EB] text-[#111827]'
                   "
                 >
                   {{
@@ -288,31 +286,31 @@ function submitReport() {
             </div>
 
             <!-- Isi Perjanjian Kerja -->
-            <div class="px-4 pb-4 pt-2 space-y-3.5">
+            <div class="px-5 pb-5 pt-2 space-y-4">
               <div>
-                <h2 class="text-base font-semibold text-[#1C1B18] leading-snug">
+                <h2 class="text-base font-semibold text-[#111827] leading-snug">
                   {{ getJobForDeal(deal.jobId)?.title || 'Pekerjaan Harian' }}
                 </h2>
-                <p class="text-xs font-normal text-[#5C5850] mt-0.5">
+                <p class="text-xs font-normal text-[#6B7280] mt-0.5">
                   Pemberi Kerja: {{ getJobForDeal(deal.jobId)?.employerName }}
                 </p>
               </div>
 
               <!-- Nominal Upah Terkunci & Jam Mulai -->
-              <div class="grid grid-cols-2 gap-2.5">
-                <div class="rounded-xl bg-[#FDF3EE] border border-[#F0BEA7] p-3">
-                  <div class="text-[11px] font-normal text-[#5C5850]">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3">
+                  <div class="text-[11px] font-normal text-[#6B7280]">
                     Upah Terkunci
                   </div>
-                  <div class="text-base font-semibold text-[#C85A32] mt-0.5">
+                  <div class="text-base font-semibold text-[#0F5C54] mt-0.5">
                     {{ formatRupiah(deal.agreedWage) }}
                   </div>
                 </div>
-                <div class="rounded-xl bg-[#F6F5F1] border border-[#E5E2DC] p-3">
-                  <div class="text-[11px] font-normal text-[#5C5850]">
+                <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3">
+                  <div class="text-[11px] font-normal text-[#6B7280]">
                     Jadwal Mulai
                   </div>
-                  <div class="text-xs font-semibold text-[#1C1B18] mt-1">
+                  <div class="text-xs font-semibold text-[#111827] mt-1">
                     {{ getJobForDeal(deal.jobId)?.workDateLabel }},
                     {{ getJobForDeal(deal.jobId)?.workTimeLabel }}
                   </div>
@@ -320,10 +318,10 @@ function submitReport() {
               </div>
 
               <!-- Alamat Presisi Terbuka -->
-              <div class="rounded-xl bg-[#EDF5F4] border border-[#AED4CE] p-3 space-y-1.5">
+              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-[#0F5C54] inline-flex items-center gap-1.5">
-                    <MapPin class="w-4 h-4" />
+                  <span class="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
+                    <MapPin class="w-4 h-4 text-[#0F5C54]" />
                     Alamat Presisi Terbuka
                   </span>
                   <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F5C54]">
@@ -331,7 +329,7 @@ function submitReport() {
                     Sah
                   </span>
                 </div>
-                <p class="text-xs font-normal text-[#1C1B18] leading-relaxed">
+                <p class="text-xs font-normal text-[#111827] leading-relaxed">
                   {{ getJobForDeal(deal.jobId)?.exactAddress }}
                 </p>
                 <div class="flex items-center gap-1.5 text-xs font-medium text-[#0F5C54] pt-0.5">
@@ -342,14 +340,14 @@ function submitReport() {
 
               <!-- Poin Perjanjian Disepakati -->
               <div class="space-y-1.5">
-                <div class="text-[11px] font-medium text-[#5C5850]">
+                <div class="text-[11px] font-medium text-[#6B7280]">
                   Poin Perjanjian Kerja:
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <span
                     v-for="term in deal.agreedTerms"
                     :key="term"
-                    class="px-2.5 py-1 rounded-lg bg-[#F6F5F1] border border-[#E5E2DC] text-[11px] font-normal text-[#1C1B18]"
+                    class="px-2.5 py-1 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[11px] font-normal text-[#111827]"
                   >
                     ✓ {{ term }}
                   </span>
@@ -359,26 +357,24 @@ function submitReport() {
               <!-- Stempel Waktu Check-In / Ulasan -->
               <div
                 v-if="deal.checkedInAt || deal.review"
-                class="rounded-xl bg-[#FAF8F3] border border-dashed border-[#D6D1C7] p-3 space-y-1.5 text-xs"
+                class="rounded-lg bg-[#F8F8F6] border border-dashed border-[#E5E7EB] p-3 space-y-1.5 text-xs"
               >
                 <div v-if="deal.checkedInAt" class="flex items-center gap-1.5 text-[#0F5C54] font-medium">
                   <Clock class="w-3.5 h-3.5" />
                   <span>Tiba di lokasi: {{ deal.checkedInAt }}</span>
                 </div>
-                <div v-if="deal.review" class="space-y-1">
-                  <div class="flex items-center gap-1 text-[#C85A32] font-medium">
-                    <Star class="w-3.5 h-3.5 fill-[#C85A32]" />
-                    <span>Rating {{ deal.review.rating }}/5 • "{{ deal.review.comment }}"</span>
-                  </div>
+                <div v-if="deal.review" class="flex items-center gap-1 text-[#111827] font-medium">
+                  <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
+                  <span>Rating {{ deal.review.rating }}/5 • "{{ deal.review.comment }}"</span>
                 </div>
               </div>
 
               <!-- Tombol Aksi Karcis Kesepakatan -->
-              <div class="pt-2 border-t border-dashed border-[#D6D1C7] space-y-2">
+              <div class="pt-3 border-t border-dashed border-[#E5E7EB] space-y-2">
                 <button
                   v-if="deal.status === 'accepted'"
                   type="button"
-                  class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+                  class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                   @click="checkInDeal(deal.id)"
                 >
                   <MapPin class="w-4 h-4" />
@@ -389,7 +385,7 @@ function submitReport() {
                   <button
                     v-if="deal.status === 'accepted' || deal.status === 'in_progress'"
                     type="button"
-                    class="min-h-[44px] px-3 py-2 rounded-xl bg-[#EDF5F4] border border-[#0F5C54] text-[#0F5C54] font-medium text-xs flex items-center justify-center gap-1.5"
+                    class="min-h-[44px] px-3 py-2 rounded-lg bg-[#F0F7F6] border border-[#0F5C54] text-[#0F5C54] font-medium text-xs flex items-center justify-center gap-1.5"
                     @click="openReviewModal(deal)"
                   >
                     <CheckCircle2 class="w-4 h-4 shrink-0" />
@@ -398,7 +394,7 @@ function submitReport() {
 
                   <button
                     type="button"
-                    class="min-h-[44px] px-3 py-2 rounded-xl border border-[#F0BEA7] bg-[#FDF3EE] text-[#C85A32] font-medium text-xs flex items-center justify-center gap-1.5"
+                    class="min-h-[44px] px-3 py-2 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
                     :class="deal.status === 'completed' ? 'col-span-2' : ''"
                     @click="openReportModal(deal)"
                   >
@@ -414,14 +410,14 @@ function submitReport() {
 
       <div
         v-else
-        class="rounded-2xl bg-white border border-[#E5E2DC] p-6 text-center space-y-3"
+        class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center space-y-3"
       >
-        <p class="text-sm font-medium text-[#1C1B18]">
+        <p class="text-sm font-medium text-[#111827]">
           Belum ada aktivitas pada kategori ini.
         </p>
         <NuxtLink
           to="/"
-          class="inline-flex min-h-[44px] px-4 py-2 rounded-xl bg-[#0F5C54] text-white text-xs font-medium items-center"
+          class="inline-flex min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium items-center"
         >
           Cari Lowongan Terdekat
         </NuxtLink>
@@ -436,29 +432,29 @@ function submitReport() {
         <article
           v-for="myJob in myPostedJobs"
           :key="myJob.id"
-          class="rounded-2xl bg-white border border-[#E5E2DC] p-4 space-y-3"
+          class="rounded-xl bg-white border border-[#E5E7EB] p-5 space-y-3"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[#EDF5F4] border border-[#AED4CE] text-[#0F5C54] text-[11px] font-medium">
+            <span class="px-2.5 py-1 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[#6B7280] text-[11px] font-medium">
               {{ myJob.category }}
             </span>
-            <span class="text-xs font-medium text-[#C85A32]">
+            <span class="text-xs font-medium text-[#0F5C54]">
               {{ applicantsCountForJob(myJob.id) }} Pelamar
             </span>
           </div>
 
           <div>
-            <h2 class="text-base font-semibold text-[#1C1B18]">
+            <h2 class="text-base font-semibold text-[#111827]">
               {{ myJob.title }}
             </h2>
-            <p class="text-xs font-normal text-[#5C5850] mt-1">
+            <p class="text-xs font-normal text-[#6B7280] mt-1">
               {{ formatRupiah(myJob.wagePerPerson) }} • {{ myJob.durationHours }} Jam • {{ myJob.workDateLabel }}, {{ myJob.workTimeLabel }}
             </p>
           </div>
 
           <NuxtLink
             :to="`/jobs/${myJob.id}`"
-            class="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs flex items-center justify-center gap-1.5"
+            class="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
           >
             <Briefcase class="w-4 h-4" />
             <span>Buka Detail & Kunci Kesepakatan Pelamar</span>
@@ -468,14 +464,14 @@ function submitReport() {
 
       <div
         v-else
-        class="rounded-2xl bg-white border border-[#E5E2DC] p-6 text-center space-y-3"
+        class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center space-y-3"
       >
-        <p class="text-sm font-medium text-[#1C1B18]">
+        <p class="text-sm font-medium text-[#111827]">
           Anda belum menawarkan pekerjaan harian.
         </p>
         <button
           type="button"
-          class="min-h-[44px] px-4 py-2 rounded-xl bg-[#0F5C54] text-white text-xs font-medium"
+          class="min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium"
           @click="openCreateJobModal"
         >
           Tawarkan Kerja Sekarang
@@ -487,32 +483,32 @@ function submitReport() {
     <Teleport to="body">
       <div
         v-if="reviewModalDeal"
-        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end md:items-center justify-center md:p-4 font-sans"
+        class="fixed inset-0 z-50 bg-[#111827]/40 flex items-end md:items-center justify-center md:p-4 font-sans"
         role="dialog"
         aria-modal="true"
         @click.self="reviewModalDeal = null"
       >
-        <div class="w-full md:max-w-xl bg-white rounded-t-2xl md:rounded-2xl md:my-auto border border-[#E5E2DC] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
+        <div class="w-full md:max-w-xl bg-white rounded-t-xl md:rounded-xl md:my-auto border border-[#E5E7EB] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-semibold text-[#1C1B18]">
+              <h2 class="text-base font-semibold text-[#111827]">
                 Selesaikan & Beri Ulasan
               </h2>
-              <p class="text-xs font-normal text-[#5C5850]">
+              <p class="text-xs font-normal text-[#6B7280]">
                 Ref {{ reviewModalDeal.refNumber }}
               </p>
             </div>
             <button
               type="button"
-              class="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center hover:bg-[#F6F5F1]"
+              class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
               @click="reviewModalDeal = null"
             >
-              <X class="w-5 h-5 text-[#5C5850]" />
+              <X class="w-5 h-5 text-[#6B7280]" />
             </button>
           </div>
 
           <div class="space-y-2">
-            <label class="block text-xs font-medium text-[#1C1B18]">
+            <label class="block text-xs font-medium text-[#111827]">
               Nilai Pengalaman Kerja (1–5 Bintang)
             </label>
             <div class="flex items-center gap-2">
@@ -520,24 +516,24 @@ function submitReport() {
                 v-for="star in [1, 2, 3, 4, 5]"
                 :key="star"
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors"
+                class="min-w-[44px] min-h-[44px] rounded-lg border flex items-center justify-center transition-colors"
                 :class="
                   star <= reviewRating
-                    ? 'bg-[#FDF3EE] border-[#C85A32]'
-                    : 'bg-white border-[#E5E2DC]'
+                    ? 'bg-[#F0F7F6] border-[#0F5C54]'
+                    : 'bg-white border-[#E5E7EB]'
                 "
                 @click="reviewRating = star"
               >
                 <Star
                   class="w-5 h-5"
-                  :class="star <= reviewRating ? 'fill-[#C85A32] text-[#C85A32]' : 'text-[#C5C0B6]'"
+                  :class="star <= reviewRating ? 'fill-[#0F5C54] text-[#0F5C54]' : 'text-gray-300'"
                 />
               </button>
             </div>
           </div>
 
           <div class="space-y-2">
-            <label class="block text-xs font-medium text-[#1C1B18]">
+            <label class="block text-xs font-medium text-[#111827]">
               Pilih Tag Apresiasi
             </label>
             <div class="flex flex-wrap gap-2">
@@ -545,11 +541,11 @@ function submitReport() {
                 v-for="tag in APPRECIATION_TAG_OPTIONS"
                 :key="tag"
                 type="button"
-                class="min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium transition-colors"
+                class="min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium transition-colors"
                 :class="
                   reviewTags.includes(tag)
-                    ? 'bg-[#EDF5F4] border-[#0F5C54] text-[#0F5C54]'
-                    : 'bg-white border-[#E5E2DC] text-[#1C1B18]'
+                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                    : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
                 "
                 @click="toggleReviewTag(tag)"
               >
@@ -559,20 +555,20 @@ function submitReport() {
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
+            <label class="block text-xs font-medium text-[#111827] mb-1.5">
               Catatan Singkat (Opsional)
             </label>
             <textarea
               v-model="reviewComment"
               rows="2"
               placeholder="Contoh: Pembayaran lancar sesuai kesepakatan dan tuan rumah ramah."
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5E2DC] text-xs font-normal text-[#1C1B18]"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
             />
           </div>
 
           <button
             type="button"
-            class="w-full min-h-[46px] rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm"
+            class="w-full min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
             @click="submitReview"
           >
             Simpan & Selesaikan Pekerjaan
@@ -585,44 +581,44 @@ function submitReport() {
     <Teleport to="body">
       <div
         v-if="reportModalDeal"
-        class="fixed inset-0 z-50 bg-[#1C1B18]/50 flex items-end md:items-center justify-center md:p-4 font-sans"
+        class="fixed inset-0 z-50 bg-[#111827]/40 flex items-end md:items-center justify-center md:p-4 font-sans"
         role="dialog"
         aria-modal="true"
         @click.self="reportModalDeal = null"
       >
-        <div class="w-full md:max-w-xl bg-white rounded-t-2xl md:rounded-2xl md:my-auto border border-[#E5E2DC] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
+        <div class="w-full md:max-w-xl bg-white rounded-t-xl md:rounded-xl md:my-auto border border-[#E5E7EB] px-5 pt-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-semibold text-[#1C1B18]">
+              <h2 class="text-base font-semibold text-[#111827]">
                 Laporkan Masalah Kerja
               </h2>
-              <p class="text-xs font-normal text-[#5C5850]">
+              <p class="text-xs font-normal text-[#6B7280]">
                 Ref {{ reportModalDeal.refNumber }} • Akan ditinjau Admin KerjaIn
               </p>
             </div>
             <button
               type="button"
-              class="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center hover:bg-[#F6F5F1]"
+              class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
               @click="reportModalDeal = null"
             >
-              <X class="w-5 h-5 text-[#5C5850]" />
+              <X class="w-5 h-5 text-[#6B7280]" />
             </button>
           </div>
 
           <div
             v-if="reportError"
-            class="rounded-xl bg-[#FDF3EE] border border-[#F0BEA7] px-3 py-2 text-xs font-medium text-[#C85A32]"
+            class="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700"
           >
             {{ reportError }}
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
+            <label class="block text-xs font-medium text-[#111827] mb-1.5">
               Jenis Masalah
             </label>
             <select
               v-model="reportReason"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E5E2DC] text-xs font-medium text-[#1C1B18]"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827]"
             >
               <option
                 v-for="reason in REPORT_REASON_OPTIONS"
@@ -635,20 +631,20 @@ function submitReport() {
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
+            <label class="block text-xs font-medium text-[#111827] mb-1.5">
               Kronologi Kejadian
             </label>
             <textarea
               v-model="reportChronology"
               rows="3"
               placeholder="Jelaskan urutan kejadian, jam, dan kendala yang dialami..."
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5E2DC] text-xs font-normal text-[#1C1B18]"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
             />
           </div>
 
           <button
             type="button"
-            class="w-full min-h-[46px] rounded-xl bg-[#C85A32] hover:bg-[#A84824] text-white font-medium text-sm"
+            class="w-full min-h-[44px] rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium text-sm transition-colors"
             @click="submitReport"
           >
             Kirim Laporan ke Admin KerjaIn

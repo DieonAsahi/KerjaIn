@@ -5,15 +5,15 @@
 @layer base {
   html {
     font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-    background-color: #F6F5F1;
-    color: #1C1B18;
+    background-color: #F8F8F6;
+    color: #111827;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-    background-color: #F6F5F1;
-    color: #1C1B18;
+    background-color: #F8F8F6;
+    color: #111827;
     font-weight: 400;
     overflow-x: hidden;
   }
@@ -27,7 +27,6 @@
   }
 }
 
-/* Sembunyikan scrollbar pada baris filter horizontal tapi tetap bisa digeser */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -36,12 +35,11 @@
   scrollbar-width: none;
 }
 
-/* Motif lekukan karcis pada Kartu Kesepakatan Digital */
 .ticket-notch-left,
 .ticket-notch-right {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background-color: #F6F5F1;
-  border: 1px solid #E5E2DC;
+  background-color: #F8F8F6;
+  border: 1px solid #E5E7EB;
 }

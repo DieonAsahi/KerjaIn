@@ -40,12 +40,12 @@ function handleSend() {
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
     <div>
-      <h1 class="text-lg sm:text-xl font-semibold text-[#1C1B18]">
+      <h1 class="text-lg sm:text-xl font-semibold text-[#111827]">
         Obrolan Internal
       </h1>
-      <p class="text-xs sm:text-sm font-normal text-[#5C5850] mt-0.5">
+      <p class="text-xs sm:text-sm font-normal text-[#6B7280] mt-0.5">
         Komunikasi aman tanpa perlu membagikan nomor WhatsApp sebelum kesepakatan terkunci.
       </p>
     </div>
@@ -53,147 +53,142 @@ function handleSend() {
     <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
       <!-- Daftar Ruang Percakapan -->
       <section aria-label="Daftar Percakapan" class="md:col-span-4 space-y-2.5">
-      <button
-        v-for="room in chats"
-        :key="room.id"
-        type="button"
-        class="w-full min-h-[56px] rounded-2xl border p-3.5 text-left flex items-center justify-between gap-3 transition-colors"
-        :class="
-          activeRoom?.id === room.id
-            ? room.isOfficialAdmin
-              ? 'bg-[#FDF3EE] border-[#C85A32]'
-              : 'bg-[#EDF5F4] border-[#0F5C54]'
-            : 'bg-white border-[#E5E2DC] hover:bg-[#FAF8F3]'
-        "
-        @click="selectRoom(room.id)"
-      >
-        <div class="flex items-center gap-3 min-w-0">
-          <div
-            class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-semibold text-sm"
-            :class="
-              room.isOfficialAdmin
-                ? 'bg-[#C85A32] text-white'
-                : 'bg-[#0F5C54] text-white'
-            "
-          >
-            <ShieldAlert v-if="room.isOfficialAdmin" class="w-5 h-5" />
-            <span v-else>{{ room.counterpartName.charAt(0) }}</span>
-          </div>
-
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm font-semibold text-[#1C1B18] truncate">
-                {{ room.counterpartName }}
-              </span>
-              <span
-                v-if="room.isOfficialAdmin"
-                class="px-2 py-0.5 rounded-full bg-[#C85A32] text-white text-[10px] font-medium shrink-0"
-              >
-                Resmi
-              </span>
-              <ShieldCheck
-                v-else-if="room.counterpartKtpVerified"
-                class="w-3.5 h-3.5 text-[#0F5C54] shrink-0"
-              />
-            </div>
-            <p class="text-xs font-normal text-[#5C5850] truncate mt-0.5">
-              {{ room.jobTitle }}
-            </p>
-          </div>
-        </div>
-
-        <span
-          v-if="room.unreadCount > 0"
-          class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#C85A32] text-white text-[11px] font-medium flex items-center justify-center shrink-0"
-        >
-          {{ room.unreadCount }}
-        </span>
-      </button>
-    </section>
-
-    <!-- Jendela Percakapan Aktif -->
-    <section
-      v-if="activeRoom"
-      class="md:col-span-8 rounded-2xl bg-white border border-[#E5E2DC] overflow-hidden flex flex-col"
-    >
-      <div class="px-4 py-3 border-b border-[#E5E2DC] bg-[#FAF8F3] flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-sm font-semibold text-[#1C1B18] truncate">
-            {{ activeRoom.counterpartName }}
-          </div>
-          <div class="text-[11px] font-normal text-[#5C5850] truncate">
-            {{ activeRoom.jobTitle }}
-          </div>
-        </div>
-        <MessageCircle class="w-4 h-4 text-[#0F5C54] shrink-0" />
-      </div>
-
-      <!-- Daftar Pesan -->
-      <div class="p-4 space-y-3 min-h-[300px] max-h-[420px] overflow-y-auto bg-[#F6F5F1]">
-        <div
-          v-for="msg in activeRoom.messages"
-          :key="msg.id"
-          class="flex flex-col"
-          :class="msg.isMe ? 'items-end' : 'items-start'"
-        >
-          <!-- Pesan Teguran Resmi Admin -->
-          <div
-            v-if="msg.isAdminWarning"
-            class="w-full rounded-2xl bg-[#FDF3EE] border border-[#C85A32] p-3.5 space-y-1.5"
-          >
-            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#C85A32]">
-              <AlertTriangle class="w-4 h-4 shrink-0" />
-              <span>PERINGATAN / TEGURAN RESMI ADMIN KERJAIN</span>
-            </div>
-            <p class="text-xs font-normal text-[#1C1B18] leading-relaxed">
-              {{ msg.text }}
-            </p>
-            <div class="text-[10px] font-normal text-[#5C5850]">
-              {{ msg.timestamp }}
-            </div>
-          </div>
-
-          <!-- Pesan Biasa -->
-          <div
-            v-else
-            class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed"
-            :class="
-              msg.isMe
-                ? 'bg-[#0F5C54] text-white'
-                : 'bg-white border border-[#E5E2DC] text-[#1C1B18]'
-            "
-          >
-            <p class="font-normal">{{ msg.text }}</p>
-            <div
-              class="text-[10px] mt-1"
-              :class="msg.isMe ? 'text-[#D4E9E6]' : 'text-[#5C5850]'"
-            >
-              {{ msg.timestamp }}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Input Kirim Pesan -->
-      <form
-        class="p-3 border-t border-[#E5E2DC] bg-white flex items-center gap-2"
-        @submit.prevent="handleSend"
-      >
-        <input
-          v-model="draftMessage"
-          type="text"
-          placeholder="Tulis pesan singkat..."
-          class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F6F5F1] border border-[#E5E2DC] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#1C1B18]"
-        >
         <button
-          type="submit"
-          class="min-w-[44px] min-h-[44px] px-3.5 rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0"
-          aria-label="Kirim pesan"
+          v-for="room in chats"
+          :key="room.id"
+          type="button"
+          class="w-full min-h-[56px] rounded-xl border p-3.5 text-left flex items-center justify-between gap-3 transition-colors"
+          :class="
+            activeRoom?.id === room.id
+              ? 'bg-[#F0F7F6] border-[#0F5C54]'
+              : room.isOfficialAdmin
+                ? 'bg-white border-[#0F5C54] hover:bg-[#F8F8F6]'
+                : 'bg-white border-[#E5E7EB] hover:bg-[#F8F8F6]'
+          "
+          @click="selectRoom(room.id)"
         >
-          <Send class="w-4 h-4" />
+          <div class="flex items-center gap-3 min-w-0">
+            <div
+              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 font-semibold text-sm bg-[#0F5C54] text-white"
+            >
+              <ShieldAlert v-if="room.isOfficialAdmin" class="w-5 h-5" />
+              <span v-else>{{ room.counterpartName.charAt(0) }}</span>
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-semibold text-[#111827] truncate">
+                  {{ room.counterpartName }}
+                </span>
+                <span
+                  v-if="room.isOfficialAdmin"
+                  class="px-2 py-0.5 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[#0F5C54] text-[10px] font-medium shrink-0"
+                >
+                  Resmi
+                </span>
+                <ShieldCheck
+                  v-else-if="room.counterpartKtpVerified"
+                  class="w-3.5 h-3.5 text-[#0F5C54] shrink-0"
+                />
+              </div>
+              <p class="text-xs font-normal text-[#6B7280] truncate mt-0.5">
+                {{ room.jobTitle }}
+              </p>
+            </div>
+          </div>
+
+          <span
+            v-if="room.unreadCount > 0"
+            class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#0F5C54] text-white text-[11px] font-medium flex items-center justify-center shrink-0"
+          >
+            {{ room.unreadCount }}
+          </span>
         </button>
-      </form>
-    </section>
+      </section>
+
+      <!-- Jendela Percakapan Aktif -->
+      <section
+        v-if="activeRoom"
+        class="md:col-span-8 rounded-xl bg-white border border-[#E5E7EB] overflow-hidden flex flex-col"
+      >
+        <div class="px-4 py-3 border-b border-[#E5E7EB] bg-white flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-[#111827] truncate">
+              {{ activeRoom.counterpartName }}
+            </div>
+            <div class="text-[11px] font-normal text-[#6B7280] truncate">
+              {{ activeRoom.jobTitle }}
+            </div>
+          </div>
+          <MessageCircle class="w-4 h-4 text-[#0F5C54] shrink-0" />
+        </div>
+
+        <!-- Daftar Pesan -->
+        <div class="p-4 space-y-3 min-h-[320px] max-h-[440px] overflow-y-auto bg-[#F8F8F6]">
+          <div
+            v-for="msg in activeRoom.messages"
+            :key="msg.id"
+            class="flex flex-col"
+            :class="msg.isMe ? 'items-end' : 'items-start'"
+          >
+            <!-- Pesan Teguran Resmi Admin -->
+            <div
+              v-if="msg.isAdminWarning"
+              class="w-full rounded-xl bg-red-50 border border-red-200 p-3.5 space-y-1.5"
+            >
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-red-700">
+                <AlertTriangle class="w-4 h-4 shrink-0" />
+                <span>PERINGATAN / TEGURAN RESMI ADMIN KERJAIN</span>
+              </div>
+              <p class="text-xs font-normal text-[#111827] leading-relaxed">
+                {{ msg.text }}
+              </p>
+              <div class="text-[10px] font-normal text-[#6B7280]">
+                {{ msg.timestamp }}
+              </div>
+            </div>
+
+            <!-- Pesan Biasa -->
+            <div
+              v-else
+              class="max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"
+              :class="
+                msg.isMe
+                  ? 'bg-[#0F5C54] text-white'
+                  : 'bg-white border border-[#E5E7EB] text-[#111827]'
+              "
+            >
+              <p class="font-normal">{{ msg.text }}</p>
+              <div
+                class="text-[10px] mt-1"
+                :class="msg.isMe ? 'text-white/75' : 'text-[#6B7280]'"
+              >
+                {{ msg.timestamp }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Kirim Pesan -->
+        <form
+          class="p-3 border-t border-[#E5E7EB] bg-white flex items-center gap-2"
+          @submit.prevent="handleSend"
+        >
+          <input
+            v-model="draftMessage"
+            type="text"
+            placeholder="Tulis pesan singkat..."
+            class="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-xs font-normal text-[#111827]"
+          >
+          <button
+            type="submit"
+            class="min-w-[44px] min-h-[44px] px-3.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
+            aria-label="Kirim pesan"
+          >
+            <Send class="w-4 h-4" />
+          </button>
+        </form>
+      </section>
     </div>
   </div>
 </template>

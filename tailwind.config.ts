@@ -8,25 +8,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#F6F5F1',
+        canvas: '#F8F8F6',
         paper: '#FFFFFF',
-        ink: '#1C1B18',
-        'ink-muted': '#5C5850',
-        line: '#E5E2DC',
+        ink: '#111827',
+        'ink-muted': '#6B7280',
+        line: '#E5E7EB',
         teal: {
-          50: '#EDF5F4',
-          100: '#D4E9E6',
+          50: '#F0F7F6',
+          100: '#D6EBE8',
           200: '#AED4CE',
           600: '#136E64',
           700: '#0F5C54',
           800: '#0B4741',
-        },
-        terracotta: {
-          50: '#FDF3EE',
-          100: '#F9E0D4',
-          200: '#F0BEA7',
-          600: '#C85A32',
-          700: '#A84824',
         },
       },
       fontFamily: {

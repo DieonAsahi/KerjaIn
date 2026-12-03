@@ -814,11 +814,11 @@ let hasRegisteredStorageListener = false
 function createInitialUser(): UserProfile {
   return {
     id: 'user-budi',
-    name: '',
-    email: '',
-    phone: '',
+    name: 'Budi Santoso',
+    email: 'budi.santoso@gmail.com',
+    phone: '0812-2745-8810',
     areaLabel: 'Panggungharjo, Sewon',
-    exactAddress: '',
+    exactAddress: 'Jl. Parangtritis Km 4.5, Gang Melati No. 12, Panggungharjo, Sewon, Bantul',
     coordinates: { lat: -7.8442, lng: 110.3638 },
     ktpStatus: 'unverified',
     ktpNumberMasked: '',
@@ -831,8 +831,8 @@ function createInitialUser(): UserProfile {
       { label: 'Ramah & Jujur', count: 8 },
     ],
     isAdmin: false,
-    isLoggedIn: false,
-    hasCompletedProfileOnboarding: false,
+    isLoggedIn: true,
+    hasCompletedProfileOnboarding: true,
   }
 }
 
@@ -840,7 +840,7 @@ function createInitialPrefs(): WorkerPreferences {
   return {
     isAvailableToday: true,
     isAllAround: false,
-    skills: [],
+    skills: ['Angkut & Pindahan', 'Kebersihan'],
     everyDay: true,
     availableDays: [...DAY_NAMES],
     workRadiusKm: 5,
@@ -941,19 +941,6 @@ export function useKerjaInState() {
   }
 
   function openCreateJobModal() {
-    if (!currentUser.value.isLoggedIn) {
-      showFeedback('Silakan masuk terlebih dahulu sebelum menawarkan pekerjaan.', 'warning')
-      navigateTo('/login')
-      return
-    }
-    if (!isProfileComplete.value) {
-      showFeedback(
-        'Lengkapi identitas profil Anda terlebih dahulu sebelum menawarkan pekerjaan.',
-        'warning',
-      )
-      navigateTo('/onboarding-profil')
-      return
-    }
     isCreateJobOpen.value = true
   }
 
@@ -1234,21 +1221,6 @@ export function useKerjaInState() {
   }
 
   function applyToJob(job: JobPosting, workerNote = '') {
-    if (!currentUser.value.isLoggedIn) {
-      showFeedback('Silakan masuk terlebih dahulu untuk mengambil pekerjaan.', 'warning')
-      navigateTo('/login')
-      return
-    }
-
-    if (!isProfileComplete.value) {
-      showFeedback(
-        'Lengkapi identitas profil Anda terlebih dahulu sebelum mengambil pekerjaan.',
-        'warning',
-      )
-      navigateTo('/onboarding-profil')
-      return
-    }
-
     if (currentUser.value.accountStatus === 'suspended') {
       showFeedback(
         'Akun Anda sedang dinonaktifkan sementara oleh Admin. Silakan cek Obrolan Resmi.',

@@ -1,18 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import {
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  Compass,
-  MapPin,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-  Upload,
-  User,
-  Wrench,
-} from 'lucide-vue-next'
+import { Check, Upload } from 'lucide-vue-next'
 import {
   AREA_PRESETS,
   DAY_NAMES,
@@ -24,34 +12,34 @@ import {
   type SkillCategory,
 } from '~/composables/useKerjaInState'
 
-definePageMeta({
-  middleware: 'auth',
-})
-
 const router = useRouter()
 const {
   currentUser,
   workerPrefs,
-  isDemoMode,
   completeProfileOnboarding,
 } = useKerjaInState()
 
-const fullName = ref(currentUser.value.name || '')
-const phoneWhatsapp = ref(currentUser.value.phone || '')
+const fullName = ref(currentUser.value.name || 'Budi Santoso')
+const phoneWhatsapp = ref(currentUser.value.phone || '0812-2745-8810')
 const selectedPreset = ref<AreaPreset>(
   AREA_PRESETS.find(p => p.label === currentUser.value.areaLabel) || AREA_PRESETS[0]!,
 )
-const exactAddress = ref(currentUser.value.exactAddress || '')
+const exactAddress = ref(
+  currentUser.value.exactAddress || 'Jl. Parangtritis Km 4.5, Gang Melati No. 12',
+)
 
 const isAllAround = ref(workerPrefs.value.isAllAround)
-const selectedSkills = ref<SkillCategory[]>([...workerPrefs.value.skills])
+const selectedSkills = ref<SkillCategory[]>(
+  workerPrefs.value.skills.length > 0
+    ? [...workerPrefs.value.skills]
+    : ['Angkut & Pindahan', 'Kebersihan'],
+)
 const everyDay = ref(workerPrefs.value.everyDay)
 const availableDays = ref<DayName[]>([...workerPrefs.value.availableDays])
 const workRadiusKm = ref<RadiusOption>(workerPrefs.value.workRadiusKm || 5)
 
 const nikLast4 = ref('')
 const ktpFileName = ref('')
-const formError = ref('')
 
 function toggleAllAround() {
   isAllAround.value = !isAllAround.value
@@ -105,50 +93,12 @@ function handleKtpFile(event: Event) {
   }
 }
 
-function fillDemoIdentity() {
-  fullName.value = 'Budi Santoso'
-  phoneWhatsapp.value = '0812-2745-8810'
-  selectedPreset.value = AREA_PRESETS[0]!
-  exactAddress.value =
-    'Jl. Parangtritis Km 4.5, Gang Melati No. 12, Panggungharjo, Sewon, Bantul'
-  isAllAround.value = false
-  selectedSkills.value = ['Angkut & Pindahan', 'Kebersihan']
-  everyDay.value = true
-  availableDays.value = [...DAY_NAMES]
-  workRadiusKm.value = 5
-  nikLast4.value = '8810'
-  formError.value = ''
-}
-
 function handleSubmit() {
-  if (fullName.value.trim().length < 3) {
-    formError.value = 'Nama lengkap wajib diisi minimal 3 karakter.'
-    return
-  }
-
-  const digitsOnly = phoneWhatsapp.value.replace(/\D/g, '')
-  if (digitsOnly.length < 9) {
-    formError.value = 'Masukkan nomor WhatsApp aktif yang valid (minimal 9 digit).'
-    return
-  }
-
-  if (exactAddress.value.trim().length < 5) {
-    formError.value = 'Alamat acuan / patokan rumah wajib diisi (minimal 5 karakter).'
-    return
-  }
-
-  if (!isAllAround.value && selectedSkills.value.length === 0) {
-    formError.value =
-      'Pilih minimal 1 keahlian atau aktifkan "Bisa Semua Pekerjaan".'
-    return
-  }
-
-  formError.value = ''
   completeProfileOnboarding({
-    name: fullName.value,
-    phone: phoneWhatsapp.value,
+    name: fullName.value.trim() || 'Budi Santoso',
+    phone: phoneWhatsapp.value.trim() || '0812-2745-8810',
     areaLabel: selectedPreset.value.label,
-    exactAddress: exactAddress.value,
+    exactAddress: exactAddress.value.trim() || selectedPreset.value.label,
     coordinates: selectedPreset.value.coordinates,
     isAllAround: isAllAround.value,
     skills: selectedSkills.value,
@@ -157,327 +107,276 @@ function handleSubmit() {
     workRadiusKm: workRadiusKm.value,
     nikLast4: nikLast4.value,
   })
-
   router.push('/')
 }
 </script>
 
 <template>
-  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
-    <!-- Header Wizard Wajib -->
-    <header class="rounded-2xl bg-white border border-[#E5E2DC] p-5 sm:p-6 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF3EE] border border-[#F0BEA7] text-[#C85A32] text-xs font-medium">
-          Langkah Wajib Sebelum Masuk Beranda
-        </span>
-
-        <button
-          v-if="isDemoMode"
-          type="button"
-          class="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#0F5C54] bg-[#EDF5F4] text-[#0F5C54] text-xs font-medium hover:bg-[#D4E9E6]"
-          @click="fillDemoIdentity"
-        >
-          Isi Cepat Contoh Identitas
-        </button>
-      </div>
-
-      <div>
-        <h1 class="text-xl sm:text-2xl font-semibold text-[#1C1B18]">
-          Lengkapi Identitas & Preferensi Kerja Anda
-        </h1>
-        <p class="text-xs sm:text-sm font-normal text-[#5C5850] mt-1 leading-relaxed">
-          Akun {{ currentUser.email }} sudah masuk. Lengkapi data wajib di bawah ini agar Anda dapat melamar pekerjaan maupun menawarkan lowongan dengan aman.
-        </p>
-      </div>
-    </header>
-
-    <div
-      v-if="formError"
-      role="alert"
-      class="rounded-2xl bg-[#FDF3EE] border border-[#F0BEA7] px-4 py-3 text-xs sm:text-sm font-medium text-[#C85A32]"
-    >
-      {{ formError }}
-    </div>
-
-    <form class="space-y-5" @submit.prevent="handleSubmit">
-      <!-- Bagian 1: Identitas Dasar -->
-      <section class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-4">
-        <div class="flex items-center gap-2">
-          <User class="w-4 h-4 text-[#0F5C54]" />
-          <h2 class="text-sm sm:text-base font-semibold text-[#1C1B18]">
-            1. Identitas & Kontak WhatsApp (Wajib)
-          </h2>
+  <div class="min-h-screen bg-[#F8F8F6]">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <!-- Header Sejajar Kontainer -->
+      <header class="space-y-1.5">
+        <div class="text-xs font-medium text-[#0F5C54]">
+          KerjaIn • Pengaturan Profil Awal
         </div>
+        <h1 class="text-2xl font-semibold text-[#111827]">
+          Lengkapi Profil Anda
+        </h1>
+        <p class="text-sm font-normal text-[#6B7280] leading-relaxed">
+          Lengkapi identitas dan preferensi kerja agar penawaran pekerjaan di sekitar kelurahan Anda sesuai.
+        </p>
+      </header>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Satu Permukaan Putih dengan Pembatas Tipis -->
+      <form
+        class="bg-white border border-[#E5E7EB] rounded-xl divide-y divide-gray-200 overflow-hidden"
+        @submit.prevent="handleSubmit"
+      >
+        <!-- Bagian 1: Identitas & Kontak -->
+        <section class="p-5 sm:p-6 space-y-4">
           <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
-              Nama Lengkap (Sesuai KTP)
-            </label>
-            <input
-              v-model="fullName"
-              type="text"
-              placeholder="Contoh: Budi Santoso"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E5E2DC] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#1C1B18]"
-            >
+            <h2 class="text-base font-semibold text-[#111827]">
+              Identitas & Kontak
+            </h2>
+            <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+              Nomor WhatsApp dan alamat lengkap hanya dibuka setelah kesepakatan kerja disetujui.
+            </p>
           </div>
 
-          <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
-              Nomor WhatsApp Aktif
-            </label>
-            <div class="relative">
-              <Phone class="w-4 h-4 text-[#5C5850] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ob-name" class="block text-xs font-medium text-[#111827] mb-1.5">
+                Nama Lengkap
+              </label>
               <input
+                id="ob-name"
+                v-model="fullName"
+                type="text"
+                placeholder="Contoh: Budi Santoso"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+              >
+            </div>
+
+            <div>
+              <label for="ob-phone" class="block text-xs font-medium text-[#111827] mb-1.5">
+                Nomor WhatsApp
+              </label>
+              <input
+                id="ob-phone"
                 v-model="phoneWhatsapp"
                 type="tel"
                 inputmode="tel"
                 placeholder="0812-xxxx-xxxx"
-                class="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-xl bg-white border border-[#E5E2DC] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#1C1B18]"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
               >
             </div>
-            <p class="text-[11px] font-normal text-[#5C5850] mt-1">
-              Nomor WhatsApp dirahasiakan dan hanya terbuka saat kesepakatan kerja terkunci.
-            </p>
           </div>
-        </div>
-      </section>
 
-      <!-- Bagian 2: Lokasi Acuan -->
-      <section class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-4">
-        <div class="flex items-center gap-2">
-          <MapPin class="w-4 h-4 text-[#0F5C54]" />
-          <h2 class="text-sm sm:text-base font-semibold text-[#1C1B18]">
-            2. Alamat Acuan & Titik Kelurahan (Wajib)
-          </h2>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ob-area" class="block text-xs font-medium text-[#111827] mb-1.5">
+                Kelurahan / Kecamatan
+              </label>
+              <select
+                id="ob-area"
+                v-model="selectedPreset"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+              >
+                <option
+                  v-for="preset in AREA_PRESETS"
+                  :key="preset.label"
+                  :value="preset"
+                >
+                  {{ preset.label }}
+                </option>
+              </select>
+            </div>
 
-        <div>
-          <label class="block text-xs font-medium text-[#1C1B18] mb-2">
-            Pilih Kelurahan / Kecamatan Acuan
-          </label>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="ob-address" class="block text-xs font-medium text-[#111827] mb-1.5">
+                Alamat / Patokan
+              </label>
+              <input
+                id="ob-address"
+                v-model="exactAddress"
+                type="text"
+                placeholder="Jl. Parangtritis Km 4.5, Gang Melati"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- Bagian 2: Keahlian & Kesiapan Kerja -->
+        <section class="p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-[#111827]">
+                Keahlian & Kesiapan Kerja
+              </h2>
+              <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+                Pilih bidang pekerjaan, hari aktif, dan jarak notifikasi.
+              </p>
+            </div>
+
             <button
-              v-for="preset in AREA_PRESETS"
-              :key="preset.label"
               type="button"
-              class="min-h-[44px] px-3 py-2 rounded-xl border text-left text-xs font-medium transition-colors"
+              role="switch"
+              :aria-checked="isAllAround"
+              class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-2 shrink-0 transition-colors"
               :class="
-                selectedPreset.label === preset.label
-                  ? 'bg-[#EDF5F4] border-[#0F5C54] text-[#0F5C54]'
-                  : 'bg-white border-[#E5E2DC] text-[#1C1B18] hover:bg-[#F6F5F1]'
+                isAllAround
+                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                  : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#111827] hover:bg-gray-100'
               "
-              @click="selectedPreset = preset"
+              @click="toggleAllAround"
             >
-              {{ preset.label }}
+              <span>Bisa Semua Pekerjaan</span>
+              <Check v-if="isAllAround" class="w-4 h-4" />
             </button>
           </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
-            Alamat Lengkap / Patokan Rumah (Privat)
-          </label>
-          <textarea
-            v-model="exactAddress"
-            rows="2"
-            placeholder="Contoh: Jl. Parangtritis Km 4.5, Gang Melati No. 12, Sewon, Bantul"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5E2DC] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#1C1B18]"
-          />
-        </div>
-      </section>
-
-      <!-- Bagian 3: Keahlian, Hari Siap & Radius -->
-      <section class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-4">
-        <div class="flex items-center gap-2">
-          <Wrench class="w-4 h-4 text-[#0F5C54]" />
-          <h2 class="text-sm sm:text-base font-semibold text-[#1C1B18]">
-            3. Pilihan Keahlian, Hari Kerja & Radius (Wajib)
-          </h2>
-        </div>
-
-        <!-- Toggle Bisa Semua Pekerjaan -->
-        <button
-          type="button"
-          class="w-full min-h-[48px] px-4 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors"
-          :class="
-            isAllAround
-              ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-              : 'bg-[#EDF5F4] border-[#AED4CE] text-[#1C1B18] hover:bg-[#D4E9E6]'
-          "
-          @click="toggleAllAround"
-        >
-          <div class="flex items-center gap-2.5">
-            <Sparkles
-              class="w-5 h-5 shrink-0"
-              :class="isAllAround ? 'text-[#F0BEA7]' : 'text-[#0F5C54]'"
-            />
-            <div>
-              <div class="text-sm font-semibold">
-                Bisa Semua Pekerjaan
-              </div>
-              <div
-                class="text-xs font-normal"
-                :class="isAllAround ? 'text-[#D4E9E6]' : 'text-[#5C5850]'"
-              >
-                Aktifkan jika Anda siap mengerjakan semua kategori pekerjaan harian
-              </div>
-            </div>
-          </div>
-          <span
-            class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border"
-            :class="
-              isAllAround
-                ? 'bg-white text-[#0F5C54] border-white'
-                : 'bg-white border-[#0F5C54] text-transparent'
-            "
-          >
-            <Check class="w-4 h-4" stroke-width="2.5" />
-          </span>
-        </button>
-
-        <!-- Kategori Keahlian -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button
-            v-for="skill in SKILL_CATEGORIES"
-            :key="skill"
-            type="button"
-            class="min-h-[44px] px-3 py-2 rounded-xl border text-left text-xs font-medium flex items-center justify-between gap-1.5 transition-colors"
-            :class="
-              isAllAround || selectedSkills.includes(skill)
-                ? 'bg-[#EDF5F4] border-[#0F5C54] text-[#0F5C54]'
-                : 'bg-white border-[#E5E2DC] text-[#1C1B18] hover:bg-[#F6F5F1]'
-            "
-            @click="toggleSkill(skill)"
-          >
-            <span>{{ skill }}</span>
-            <span
-              class="w-4 h-4 rounded flex items-center justify-center shrink-0 border"
+          <!-- Chip Kategori -->
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="skill in SKILL_CATEGORIES"
+              :key="skill"
+              type="button"
+              class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
               :class="
                 isAllAround || selectedSkills.includes(skill)
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                  : 'border-[#C5C0B6] bg-white'
+                  ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+                  : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
               "
+              @click="toggleSkill(skill)"
             >
               <Check
                 v-if="isAllAround || selectedSkills.includes(skill)"
-                class="w-3 h-3"
-                stroke-width="2.5"
+                class="w-3.5 h-3.5 shrink-0"
               />
+              <span>{{ skill }}</span>
+            </button>
+          </div>
+
+          <!-- Hari Siap Kerja -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#111827]">
+                Hari Siap Kerja
+              </span>
+              <button
+                type="button"
+                class="min-h-[44px] px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
+                :class="
+                  everyDay
+                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                    : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                "
+                @click="toggleEveryDay"
+              >
+                {{ everyDay ? 'Setiap Hari ✓' : 'Pilih Setiap Hari' }}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              <button
+                v-for="day in DAY_NAMES"
+                :key="day"
+                type="button"
+                class="min-h-[44px] px-2 py-1.5 rounded-lg border text-xs font-medium text-center transition-colors"
+                :class="
+                  availableDays.includes(day)
+                    ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+                    : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-[#F8F8F6]'
+                "
+                @click="toggleDay(day)"
+              >
+                {{ day }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Radius 1–10 km -->
+          <div class="space-y-2">
+            <span class="block text-xs font-medium text-[#111827]">
+              Radius Jarak Notifikasi
             </span>
+            <div class="grid grid-cols-4 gap-2">
+              <button
+                v-for="km in RADIUS_OPTIONS"
+                :key="km"
+                type="button"
+                class="min-h-[44px] rounded-lg border text-xs sm:text-sm font-medium transition-colors"
+                :class="
+                  workRadiusKm === km
+                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                    : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                "
+                @click="workRadiusKm = km"
+              >
+                {{ km }} km
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bagian 3: Verifikasi KTP (Opsional) -->
+        <section class="p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-[#111827]">
+              Verifikasi KTP (Opsional)
+            </h2>
+            <p class="text-xs font-normal text-[#6B7280] mt-0.5">
+              Anda dapat melengkapi dokumen KTP sekarang atau nanti melalui menu Profil.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ob-nik" class="block text-xs font-medium text-[#111827] mb-1.5">
+                4 Digit Terakhir NIK
+              </label>
+              <input
+                id="ob-nik"
+                v-model="nikLast4"
+                type="text"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="Contoh: 8810"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] focus:border-[#0F5C54] focus:outline-none text-sm font-normal text-[#111827]"
+              >
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium text-[#111827] mb-1.5">
+                Unggah Foto KTP
+              </span>
+              <label class="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:bg-gray-100 text-xs font-medium text-[#111827] flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                <Upload class="w-4 h-4 text-[#6B7280] shrink-0" />
+                <span class="truncate">{{ ktpFileName || 'Pilih berkas foto KTP' }}</span>
+                <input type="file" accept="image/*" class="hidden" @change="handleKtpFile">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Aksi Sejajar di Bawah -->
+        <div class="p-5 sm:p-6 bg-[#F8F8F6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <NuxtLink
+            to="/login"
+            class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#111827] text-xs sm:text-sm font-medium inline-flex items-center justify-center transition-colors"
+          >
+            Kembali ke Masuk
+          </NuxtLink>
+
+          <button
+            type="submit"
+            class="min-h-[44px] px-6 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center justify-center transition-colors"
+          >
+            Simpan & Masuk Beranda
           </button>
         </div>
-
-        <!-- Hari Siap Kerja -->
-        <div class="space-y-2.5 pt-2 border-t border-dashed border-[#E5E2DC]">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-[#1C1B18] inline-flex items-center gap-1.5">
-              <CalendarDays class="w-4 h-4 text-[#0F5C54]" />
-              Hari Siap Kerja
-            </span>
-            <button
-              type="button"
-              class="min-h-[44px] px-3.5 py-1.5 rounded-xl border text-xs font-medium transition-colors"
-              :class="
-                everyDay
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                  : 'bg-white border-[#0F5C54] text-[#0F5C54]'
-              "
-              @click="toggleEveryDay"
-            >
-              {{ everyDay ? 'Setiap Hari ✓' : 'Pilih Setiap Hari' }}
-            </button>
-          </div>
-
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            <button
-              v-for="day in DAY_NAMES"
-              :key="day"
-              type="button"
-              class="min-h-[44px] px-2 py-1.5 rounded-xl border text-xs font-medium text-center transition-colors"
-              :class="
-                availableDays.includes(day)
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                  : 'bg-white border-[#E5E2DC] text-[#1C1B18]'
-              "
-              @click="toggleDay(day)"
-            >
-              {{ day }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Radius Notifikasi -->
-        <div class="space-y-2 pt-2 border-t border-dashed border-[#E5E2DC]">
-          <span class="text-xs font-medium text-[#1C1B18] inline-flex items-center gap-1.5">
-            <Compass class="w-4 h-4 text-[#0F5C54]" />
-            Radius Notifikasi Lowongan Terdekat
-          </span>
-          <div class="grid grid-cols-4 gap-2">
-            <button
-              v-for="km in RADIUS_OPTIONS"
-              :key="km"
-              type="button"
-              class="min-h-[46px] rounded-xl border font-semibold text-sm transition-colors"
-              :class="
-                workRadiusKm === km
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                  : 'bg-white border-[#E5E2DC] text-[#1C1B18]'
-              "
-              @click="workRadiusKm = km"
-            >
-              {{ km }} km
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bagian 4: Opsi Verifikasi KTP (Opsional) -->
-      <section class="rounded-2xl bg-white border border-[#E5E2DC] p-5 space-y-3">
-        <div class="flex items-center gap-2">
-          <ShieldCheck class="w-4 h-4 text-[#0F5C54]" />
-          <h2 class="text-sm sm:text-base font-semibold text-[#1C1B18]">
-            4. Verifikasi KTP (Opsional — Dapat Dilengkapi Nanti)
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
-              4 Digit Terakhir NIK KTP
-            </label>
-            <input
-              v-model="nikLast4"
-              type="text"
-              inputmode="numeric"
-              maxlength="4"
-              placeholder="Contoh: 8810"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E5E2DC] text-sm font-normal text-[#1C1B18]"
-            >
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#1C1B18] mb-1.5">
-              Foto KTP (Simulasi)
-            </label>
-            <label class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-dashed border-[#0F5C54] bg-[#F6F5F1] text-xs font-medium text-[#0F5C54] flex items-center justify-center gap-2 cursor-pointer">
-              <Upload class="w-4 h-4 shrink-0" />
-              <span class="truncate">{{ ktpFileName || 'Pilih Foto KTP' }}</span>
-              <input type="file" accept="image/*" class="hidden" @change="handleKtpFile">
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <div class="pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <button
-          type="submit"
-          class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors"
-        >
-          <CheckCircle2 class="w-5 h-5" />
-          <span>Simpan Identitas & Masuk ke Beranda</span>
-        </button>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
 </template>
