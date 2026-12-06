@@ -3,12 +3,17 @@ import { computed, ref } from 'vue'
 import {
   AlertTriangle,
   Briefcase,
+  Camera,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
   FileText,
+  KeyRound,
   MapPin,
   Phone,
+  Receipt,
+  RotateCw,
   ShieldCheck,
   Star,
   UserCheck,
@@ -22,6 +27,7 @@ import {
   formatWageWithUnit,
   type ApplicationStatus,
   type JobDeal,
+  type JobPosting,
 } from '~/composables/useKerjaInState'
 
 definePageMeta({
@@ -30,18 +36,30 @@ definePageMeta({
 
 const {
   currentUser,
+  isDemoMode,
   jobs,
   myWorkerDeals,
   myPostedJobs,
   deals,
-  checkInDeal,
+  showFeedback,
+  acceptApplicant,
+  rejectApplicant,
+  cancelDeal,
+  verifyCheckInWithPin,
+  uploadMilestonePhoto,
+  confirmCashPayment,
   completeAndReviewDeal,
   submitDisputeReport,
   openCreateJobModal,
+  openCreateJobModalWithPrefill,
 } = useKerjaInState()
 
 const sectionMode = ref<'pekerja' | 'pemberi_kerja'>('pekerja')
 const statusFilter = ref<'all' | 'pending' | 'locked' | 'completed'>('all')
+
+const pinModalDeal = ref<JobDeal | null>(null)
+const pinInput = ref('')
+const pinError = ref('')
 
 const reviewModalDeal = ref<JobDeal | null>(null)
 const reviewRating = ref(5)
@@ -52,6 +70,10 @@ const reportModalDeal = ref<JobDeal | null>(null)
 const reportReason = ref(REPORT_REASON_OPTIONS[0]!)
 const reportChronology = ref('')
 const reportError = ref('')
+
+const cancelModalDeal = ref<JobDeal | null>(null)
+const cancelReason = ref('')
+const cancelError = ref('')
 
 function getJobForDeal(jobId: string) {
   return jobs.value.find(j => j.id === jobId)
@@ -101,6 +123,104 @@ function getActiveDealsForPostedJob(jobId: string) {
 
 function getPendingApplicantsCount(jobId: string): number {
   return deals.value.filter(d => d.jobId === jobId && d.status === 'pending').length
+}
+
+function getPendingDealsForPostedJob(jobId: string) {
+  return deals.value.filter(d => d.jobId === jobId && d.status === 'pending')
+}
+
+function openCancelModal(deal: JobDeal) {
+  cancelModalDeal.value = deal
+  cancelReason.value = ''
+  cancelError.value = ''
+}
+
+function submitCancelDeal() {
+  if (!cancelModalDeal.value) return
+  const result = cancelDeal(cancelModalDeal.value.id, cancelReason.value)
+  if (!result.ok) {
+    cancelError.value = result.error || 'Gagal membatalkan kesepakatan.'
+    return
+  }
+  cancelModalDeal.value = null
+}
+
+function openPinModal(deal: JobDeal) {
+  pinModalDeal.value = deal
+  pinInput.value = ''
+  pinError.value = ''
+}
+
+function submitPinCheckIn() {
+  if (!pinModalDeal.value) return
+  const result = verifyCheckInWithPin(pinModalDeal.value.id, pinInput.value)
+  if (!result.ok) {
+    pinError.value = result.error || 'PIN kehadiran tidak valid.'
+    return
+  }
+  pinModalDeal.value = null
+}
+
+function handleMilestoneFile(dealId: string, type: 'before' | 'after', event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  if (!file.type.startsWith('image/')) {
+    showFeedback('Berkas harus berupa gambar (JPG, PNG, atau WebP).', 'warning')
+    return
+  }
+
+  const MAX_RAW_BYTES = 5 * 1024 * 1024
+  if (file.size > MAX_RAW_BYTES) {
+    showFeedback('Ukuran foto terlalu besar (maksimal 5 MB).', 'warning')
+    return
+  }
+
+  const reader = new FileReader()
+  reader.onerror = () => {
+    showFeedback('Gagal membaca berkas gambar. Silakan coba lagi.', 'warning')
+  }
+  reader.onload = () => {
+    if (typeof reader.result !== 'string') return
+    const img = new Image()
+    img.onerror = () => {
+      showFeedback('Format gambar tidak dapat diproses.', 'warning')
+    }
+    img.onload = () => {
+      const maxWidth = 800
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1
+      const targetWidth = Math.max(1, Math.round(img.width * scale))
+      const targetHeight = Math.max(1, Math.round(img.height * scale))
+
+      const canvas = document.createElement('canvas')
+      canvas.width = targetWidth
+      canvas.height = targetHeight
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        showFeedback('Gagal memproses kompresi gambar.', 'warning')
+        return
+      }
+      ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
+      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75)
+      uploadMilestonePhoto(dealId, type, compressedDataUrl)
+    }
+    img.src = reader.result
+  }
+  reader.readAsDataURL(file)
+}
+
+function handleRecallWorker(myJob: JobPosting, workerDeal: JobDeal) {
+  openCreateJobModalWithPrefill({
+    title: myJob.title,
+    category: myJob.category,
+    wagePerPerson: workerDeal.agreedWage || myJob.wagePerPerson,
+    wageUnit: myJob.wageUnit,
+    isNegotiable: myJob.isNegotiable,
+    durationHours: myJob.durationHours,
+    agreementTerms: [...(workerDeal.agreedTerms.length > 0 ? workerDeal.agreedTerms : myJob.agreementTerms)],
+  })
 }
 
 function openReviewModal(deal: JobDeal) {
@@ -382,6 +502,111 @@ function submitReport() {
                 </div>
               </div>
 
+              <!-- Foto Milestone (Opsional) saat in_progress atau completed -->
+              <div
+                v-if="deal.status === 'in_progress' || deal.status === 'completed'"
+                class="space-y-2"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
+                    <Camera class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <span>Foto Milestone (Opsional)</span>
+                  </span>
+                  <span class="text-[11px] text-[#6B7280]">Bukti sebelum & sesudah kerja</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label class="rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:border-[#0F5C54]/50 p-2.5 cursor-pointer flex flex-col items-center justify-center gap-1.5 min-h-[88px] overflow-hidden transition-colors">
+                    <img
+                      v-if="deal.milestoneBeforeUrl"
+                      :src="deal.milestoneBeforeUrl"
+                      alt="Foto Sebelum Kerja"
+                      class="w-full h-20 object-cover rounded-md"
+                    >
+                    <template v-else>
+                      <Camera class="w-4 h-4 text-[#6B7280]" />
+                      <span class="text-[11px] font-medium text-[#111827]">Foto Sebelum</span>
+                    </template>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      @change="handleMilestoneFile(deal.id, 'before', $event)"
+                    >
+                  </label>
+
+                  <label class="rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:border-[#0F5C54]/50 p-2.5 cursor-pointer flex flex-col items-center justify-center gap-1.5 min-h-[88px] overflow-hidden transition-colors">
+                    <img
+                      v-if="deal.milestoneAfterUrl"
+                      :src="deal.milestoneAfterUrl"
+                      alt="Foto Sesudah Kerja"
+                      class="w-full h-20 object-cover rounded-md"
+                    >
+                    <template v-else>
+                      <Camera class="w-4 h-4 text-[#6B7280]" />
+                      <span class="text-[11px] font-medium text-[#111827]">Foto Sesudah</span>
+                    </template>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      @change="handleMilestoneFile(deal.id, 'after', $event)"
+                    >
+                  </label>
+                </div>
+              </div>
+
+              <!-- Konfirmasi Pembayaran Tunai 2-Arah -->
+              <div
+                v-if="deal.status === 'in_progress' || deal.status === 'completed'"
+                class="rounded-lg border p-3.5 space-y-2.5"
+                :class="
+                  deal.paymentConfirmedByEmployer && deal.paymentConfirmedByWorker
+                    ? 'bg-[#F0F7F6] border-[#0F5C54]/40'
+                    : 'bg-[#F8F8F6] border-[#E5E7EB]'
+                "
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
+                    <Receipt class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <span>Konfirmasi Pembayaran Tunai</span>
+                  </span>
+
+                  <span
+                    v-if="deal.paymentConfirmedByEmployer && deal.paymentConfirmedByWorker"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#0F5C54] text-[11px] font-semibold text-[#0F5C54]"
+                  >
+                    <ShieldCheck class="w-3 h-3" />
+                    <span>Kuitansi Tunai Terverifikasi</span>
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+                  <span>
+                    Pemberi Kerja:
+                    <span class="font-medium text-[#111827]">
+                      {{ deal.paymentConfirmedByEmployer ? 'Sudah Konfirmasi Bayar' : 'Belum Konfirmasi' }}
+                    </span>
+                  </span>
+                  <span>
+                    Pekerja:
+                    <span class="font-medium text-[#111827]">
+                      {{ deal.paymentConfirmedByWorker ? 'Sudah Terima Tunai' : 'Belum Konfirmasi' }}
+                    </span>
+                  </span>
+                </div>
+
+                <button
+                  v-if="!deal.paymentConfirmedByWorker"
+                  type="button"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#0F5C54] hover:bg-[#F0F7F6] text-[#0F5C54] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+                  @click="confirmCashPayment(deal.id, 'worker')"
+                >
+                  <Check class="w-4 h-4 shrink-0" />
+                  <span>Konfirmasi Terima Tunai</span>
+                </button>
+              </div>
+
               <!-- Stempel Waktu Check-In / Ulasan -->
               <div
                 v-if="deal.checkedInAt || deal.review"
@@ -411,10 +636,10 @@ function submitReport() {
                   v-if="deal.status === 'accepted'"
                   type="button"
                   class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
-                  @click="checkInDeal(deal.id)"
+                  @click="openPinModal(deal)"
                 >
-                  <MapPin class="w-4 h-4" />
-                  <span>Check-In Tiba di Lokasi</span>
+                  <KeyRound class="w-4 h-4" />
+                  <span>Check-In Tiba di Lokasi (PIN)</span>
                 </button>
 
                 <div class="grid grid-cols-2 gap-2">
@@ -437,6 +662,15 @@ function submitReport() {
                     <span>Laporkan Masalah</span>
                   </button>
                 </div>
+
+                <button
+                  v-if="deal.status === 'accepted'"
+                  type="button"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#6B7280] hover:text-red-600 text-xs font-medium flex items-center justify-center transition-colors"
+                  @click="openCancelModal(deal)"
+                >
+                  Batalkan Kesepakatan
+                </button>
               </template>
 
               <!-- Untuk Status SELESAI • LUNAS: Tautan Teks Halus di Pojok Bawah -->
@@ -575,6 +809,55 @@ function submitReport() {
                 </div>
               </div>
 
+              <!-- Kotak PIN Kehadiran 4-Digit untuk Pekerja berstatus accepted -->
+              <div
+                v-if="workerDeal.status === 'accepted'"
+                class="rounded-lg bg-white border border-[#E5E7EB] p-3 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div class="space-y-0.5">
+                  <div class="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
+                    <KeyRound class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <span>PIN Kehadiran</span>
+                  </div>
+                  <p class="text-[11px] text-[#6B7280] leading-relaxed">
+                    Sebutkan PIN ini ke pekerja saat tiba di lokasi.
+                  </p>
+                </div>
+                <div class="px-3.5 py-2 rounded-lg bg-[#F0F7F6] border border-[#0F5C54]/30 text-base font-semibold tracking-widest text-[#0F5C54] tabular-nums">
+                  {{ workerDeal.checkinPin.split('').join(' ') }}
+                </div>
+              </div>
+
+              <!-- Konfirmasi Bayar Tunai 2-Arah (Sisi Pemberi Kerja) -->
+              <div
+                v-if="workerDeal.status === 'in_progress' || workerDeal.status === 'completed'"
+                class="rounded-lg bg-white border border-[#E5E7EB] p-3 flex flex-wrap items-center justify-between gap-2"
+              >
+                <div class="text-xs">
+                  <span class="font-medium text-[#111827] inline-flex items-center gap-1.5">
+                    <Receipt class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <span>
+                      {{
+                        workerDeal.paymentConfirmedByEmployer && workerDeal.paymentConfirmedByWorker
+                          ? 'Kuitansi Tunai Terverifikasi'
+                          : workerDeal.paymentConfirmedByEmployer
+                            ? 'Sudah Konfirmasi Bayar (Menunggu Pekerja)'
+                            : 'Konfirmasi Pembayaran Tunai'
+                      }}
+                    </span>
+                  </span>
+                </div>
+
+                <button
+                  v-if="!workerDeal.paymentConfirmedByEmployer"
+                  type="button"
+                  class="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#0F5C54] bg-[#F0F7F6] text-[#0F5C54] text-xs font-medium transition-colors"
+                  @click="confirmCashPayment(workerDeal.id, 'employer')"
+                >
+                  Konfirmasi Bayar Tunai
+                </button>
+              </div>
+
               <!-- Tombol Utama Konfirmasi Selesai & Ulas Pekerja -->
               <button
                 v-if="workerDeal.status === 'accepted' || workerDeal.status === 'in_progress'"
@@ -586,32 +869,117 @@ function submitReport() {
                 <span>Konfirmasi Selesai & Ulas Pekerja</span>
               </button>
 
-              <!-- Ulasan yang Sudah Dikirim Pemberi Kerja -->
-              <div
-                v-else-if="workerDeal.review"
-                class="rounded-lg bg-white border border-[#E5E7EB] p-3 space-y-2"
+              <button
+                v-if="workerDeal.status === 'accepted'"
+                type="button"
+                class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#6B7280] hover:text-red-600 text-xs font-medium flex items-center justify-center transition-colors"
+                @click="openCancelModal(workerDeal)"
               >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5C54] tabular-nums">
-                    <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
-                    <span>Rating {{ workerDeal.review.rating }}.0 / 5.0 • Selesai • Lunas</span>
-                  </span>
-                  <span class="text-[11px] text-[#6B7280] tabular-nums">
-                    {{ workerDeal.review.submittedAt }}
-                  </span>
+                Batalkan Kesepakatan
+              </button>
+
+              <!-- Ulasan yang Sudah Dikirim Pemberi Kerja + Tombol Panggil Lagi -->
+              <template v-else-if="workerDeal.status === 'completed'">
+                <div
+                  v-if="workerDeal.review"
+                  class="rounded-lg bg-white border border-[#E5E7EB] p-3 space-y-2"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5C54] tabular-nums">
+                      <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
+                      <span>Rating {{ workerDeal.review.rating }}.0 / 5.0 • Selesai • Lunas</span>
+                    </span>
+                    <span class="text-[11px] text-[#6B7280] tabular-nums">
+                      {{ workerDeal.review.submittedAt }}
+                    </span>
+                  </div>
+                  <p class="text-xs text-[#111827] leading-relaxed">
+                    "{{ workerDeal.review.comment }}"
+                  </p>
+                  <div v-if="workerDeal.review.tags.length > 0" class="flex flex-wrap gap-1.5">
+                    <span
+                      v-for="tag in workerDeal.review.tags"
+                      :key="tag"
+                      class="px-2 py-0.5 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[11px] font-medium text-[#0F5C54]"
+                    >
+                      {{ tag }}
+                    </span>
+                  </div>
                 </div>
-                <p class="text-xs text-[#111827] leading-relaxed">
-                  "{{ workerDeal.review.comment }}"
-                </p>
-                <div v-if="workerDeal.review.tags.length > 0" class="flex flex-wrap gap-1.5">
-                  <span
-                    v-for="tag in workerDeal.review.tags"
-                    :key="tag"
-                    class="px-2 py-0.5 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[11px] font-medium text-[#0F5C54]"
-                  >
-                    {{ tag }}
-                  </span>
+
+                <button
+                  type="button"
+                  class="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+                  @click="handleRecallWorker(myJob, workerDeal)"
+                >
+                  <RotateCw class="w-3.5 h-3.5 text-[#0F5C54] shrink-0" />
+                  <span>Panggil Lagi</span>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Sub-bagian Pelamar Menunggu Seleksi -->
+          <div
+            v-if="getPendingDealsForPostedJob(myJob.id).length > 0"
+            class="space-y-3 pt-2 border-t border-dashed border-[#E5E7EB]"
+          >
+            <div class="text-xs font-semibold text-[#111827] flex items-center justify-between gap-2">
+              <span>Pelamar Menunggu Seleksi</span>
+              <span class="text-[#0F5C54] tabular-nums">{{ getPendingDealsForPostedJob(myJob.id).length }} pelamar</span>
+            </div>
+
+            <div
+              v-for="applicant in getPendingDealsForPostedJob(myJob.id)"
+              :key="applicant.id"
+              class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-2.5"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-semibold text-[#111827]">
+                      {{ applicant.workerName }}
+                    </span>
+                    <span
+                      v-if="applicant.workerKtpStatus === 'verified'"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0F7F6] border border-[#0F5C54]/30 text-[11px] font-medium text-[#0F5C54]"
+                    >
+                      <ShieldCheck class="w-3 h-3" />
+                      <span>KTP Terverifikasi</span>
+                    </span>
+                  </div>
+                  <div class="text-xs text-[#6B7280] mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
+                    <span class="inline-flex items-center gap-1 text-[#111827] font-medium">
+                      <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
+                      <span>{{ applicant.workerAvgRating }}</span>
+                    </span>
+                    <span>•</span>
+                    <span>{{ applicant.workerCheckInRate ?? 98 }}% Check-In</span>
+                    <span>•</span>
+                    <span>{{ applicant.workerCompletedJobs }} selesai</span>
+                  </div>
                 </div>
+              </div>
+
+              <p class="text-xs text-[#111827] bg-white border border-[#E5E7EB] rounded-lg px-3 py-2">
+                "{{ applicant.workerNote }}"
+              </p>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  class="min-h-[44px] px-3 py-2 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-xs font-medium transition-colors"
+                  @click="acceptApplicant(applicant.id)"
+                >
+                  Terima
+                </button>
+                <button
+                  type="button"
+                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium transition-colors"
+                  @click="rejectApplicant(applicant.id)"
+                >
+                  Tolak
+                </button>
               </div>
             </div>
           </div>
@@ -642,6 +1010,93 @@ function submitReport() {
         </button>
       </div>
     </template>
+
+    <!-- MODAL PIN KEHADIRAN (4 DIGIT) -->
+    <Teleport to="body">
+      <div
+        v-if="pinModalDeal"
+        class="fixed inset-0 z-50 bg-[#111827]/40 flex items-end md:items-center justify-center md:p-4 font-sans"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pin-modal-title"
+        @click.self="pinModalDeal = null"
+      >
+        <div class="w-full max-h-[92dvh] md:max-w-md md:rounded-2xl bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 id="pin-modal-title" class="text-base font-semibold text-[#111827]">
+                  Masukkan PIN Kehadiran (4 Digit)
+                </h2>
+                <p class="text-xs text-[#6B7280] mt-0.5 tabular-nums">
+                  Ref {{ pinModalDeal.refNumber }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                aria-label="Tutup modal PIN"
+                @click="pinModalDeal = null"
+              >
+                <X class="w-5 h-5 text-[#6B7280]" />
+              </button>
+            </div>
+          </div>
+
+          <form
+            id="pin-checkin-form"
+            class="px-4 sm:px-6 py-4 space-y-4 bg-[#F8F8F6]"
+            @submit.prevent="submitPinCheckIn"
+          >
+            <div
+              v-if="pinError"
+              role="alert"
+              class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700"
+            >
+              {{ pinError }}
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-3">
+              <div>
+                <label for="checkin-pin-input" class="block text-sm font-medium text-[#111827] mb-1.5">
+                  PIN Kehadiran
+                </label>
+                <input
+                  id="checkin-pin-input"
+                  v-model="pinInput"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="0000"
+                  class="w-full min-h-[48px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-center text-lg font-semibold tracking-[0.5em] text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition tabular-nums"
+                >
+                <p class="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
+                  Minta 4 digit PIN dari pemberi kerja saat Anda tiba di lokasi.
+                </p>
+              </div>
+
+              <div
+                v-if="isDemoMode"
+                class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#6B7280] tabular-nums"
+              >
+                Petunjuk Demo: PIN untuk kesepakatan ini adalah <span class="font-semibold text-[#0F5C54]">{{ pinModalDeal.checkinPin }}</span>.
+              </div>
+            </div>
+          </form>
+
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
+            <button
+              type="submit"
+              form="pin-checkin-form"
+              class="w-full min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+            >
+              Verifikasi PIN & Check-In
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- MODAL ULASAN (PEKERJA ATAU PEMBERI KERJA) -->
     <Teleport to="body">
@@ -848,6 +1303,89 @@ function submitReport() {
               @click="submitReport"
             >
               Kirim Laporan ke Admin KerjaIn
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- MODAL BATALKAN KESEPAKATAN -->
+    <Teleport to="body">
+      <div
+        v-if="cancelModalDeal"
+        class="fixed inset-0 z-50 bg-[#111827]/40 flex items-end md:items-center justify-center md:p-4 font-sans"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-deal-title"
+        @click.self="cancelModalDeal = null"
+      >
+        <div class="w-full max-h-[92dvh] md:max-w-lg md:rounded-2xl bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 id="cancel-deal-title" class="text-base font-semibold text-[#111827]">
+                  Batalkan Kesepakatan
+                </h2>
+                <p class="text-xs text-[#6B7280] mt-0.5 tabular-nums">
+                  Ref {{ cancelModalDeal.refNumber }} • Kuota lowongan akan dibuka kembali
+                </p>
+              </div>
+              <button
+                type="button"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                aria-label="Tutup modal pembatalan"
+                @click="cancelModalDeal = null"
+              >
+                <X class="w-5 h-5 text-[#6B7280]" />
+              </button>
+            </div>
+          </div>
+
+          <form
+            id="cancel-deal-form"
+            class="px-4 sm:px-6 py-4 space-y-4 bg-[#F8F8F6]"
+            @submit.prevent="submitCancelDeal"
+          >
+            <div
+              v-if="cancelError"
+              role="alert"
+              class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700"
+            >
+              {{ cancelError }}
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-2">
+              <label for="cancel-reason-input" class="block text-sm font-medium text-[#111827] mb-1.5">
+                Alasan Pembatalan
+              </label>
+              <textarea
+                id="cancel-reason-input"
+                v-model="cancelReason"
+                rows="3"
+                placeholder="Contoh: Ada keperluan mendadak di keluarga, mohon maaf belum bisa hadir."
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+              />
+              <p class="text-xs text-[#6B7280] leading-relaxed">
+                Alasan pembatalan wajib diisi (minimal 3 karakter).
+              </p>
+            </div>
+          </form>
+
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end shrink-0">
+            <button
+              type="button"
+              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-sm font-medium text-[#111827]"
+              @click="cancelModalDeal = null"
+            >
+              Kembali
+            </button>
+            <button
+              type="submit"
+              form="cancel-deal-form"
+              class="min-h-[44px] px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition-colors"
+            >
+              Konfirmasi Batalkan
             </button>
           </div>
         </div>

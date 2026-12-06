@@ -36,6 +36,7 @@ export type ApplicationStatus =
   | 'in_progress'
   | 'completed'
   | 'cancelled'
+  | 'rejected'
 export type ReportStatus = 'open' | 'investigating' | 'resolved'
 
 export interface Coordinates {
@@ -120,6 +121,7 @@ export interface JobPosting {
   distanceKm: number
   status: JobStatus
   urgent?: boolean
+  expiresAt: string
   createdAt: string
 }
 
@@ -141,15 +143,37 @@ export interface JobDeal {
   workerKtpStatus: KtpStatus
   workerAvgRating: number
   workerCompletedJobs: number
+  workerCheckInRate?: number
   workerNote: string
   distanceKm: number
   status: ApplicationStatus
   agreedWage: number
   agreedTerms: string[]
+  checkinPin: string
+  milestoneBeforeUrl?: string
+  milestoneAfterUrl?: string
+  paymentConfirmedByEmployer: boolean
+  paymentConfirmedByWorker: boolean
+  cancellationReason?: string
+  cancelledBy?: string
+  rejectionNote?: string
   checkedInAt?: string
   completedAt?: string
   review?: DealReview
   createdAt: string
+}
+
+export type DealItem = JobDeal
+export type JobApplication = JobDeal
+
+export interface CreateJobPrefill {
+  title?: string
+  category?: SkillCategory
+  wagePerPerson?: number
+  wageUnit?: WageUnit
+  isNegotiable?: boolean
+  durationHours?: number
+  agreementTerms?: string[]
 }
 
 export interface ChatMessage {
@@ -521,6 +545,10 @@ function nowTimeLabel(): string {
   return `${hh}.${mm} WIB`
 }
 
+function futureIsoHours(hours = 24): string {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString()
+}
+
 const INITIAL_COMMUNITY_USERS: CommunityUser[] = [
   {
     id: 'emp-hendra',
@@ -579,7 +607,7 @@ const INITIAL_COMMUNITY_USERS: CommunityUser[] = [
   },
 ]
 
-const INITIAL_JOBS: JobPosting[] = [
+const INITIAL_JOBS_RAW: Array<Omit<JobPosting, 'expiresAt'> & { expiresAt?: string }> = [
   {
     id: 'job-1',
     refCode: 'KJ-2612-104',
@@ -1028,7 +1056,42 @@ const INITIAL_JOBS: JobPosting[] = [
     status: 'completed',
     createdAt: '1 minggu lalu',
   },
+  {
+    id: 'job-emp-2',
+    refCode: 'KJ-2612-128',
+    employerId: 'user-budi',
+    employerName: 'Budi Santoso',
+    employerKtpVerified: false,
+    employerPhone: '0812-2745-8810',
+    title: 'Pasang Rak Dinding & Ganti Kunci Pintu',
+    category: 'Tukang Bangunan & Cat',
+    description:
+      'Pasang 2 rak dinding kayu di ruang tamu dan ganti silinder kunci pintu belakang. Bor & sekrup tersedia.',
+    agreementTerms: [
+      'Alat kerja disediakan',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    workersNeeded: 1,
+    wagePerPerson: 120000,
+    wageUnit: 'borongan',
+    isNegotiable: false,
+    durationHours: 3,
+    workDateLabel: 'Besok',
+    workTimeLabel: '09.00 WIB',
+    publicAreaLabel: 'Panggungharjo, Sewon',
+    exactAddress: 'Jl. Parangtritis Km 4.5, Gang Melati No. 12, Panggungharjo, Sewon, Bantul',
+    coordinates: { lat: -7.8442, lng: 110.3638 },
+    distanceKm: 0.3,
+    status: 'open',
+    createdAt: '1 jam lalu',
+  },
 ]
+
+const INITIAL_JOBS: JobPosting[] = INITIAL_JOBS_RAW.map(job => ({
+  ...job,
+  expiresAt: job.expiresAt || futureIsoHours(24),
+}))
 
 const INITIAL_DEALS: JobDeal[] = [
   {
@@ -1049,6 +1112,9 @@ const INITIAL_DEALS: JobDeal[] = [
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
+    checkinPin: '4829',
+    paymentConfirmedByEmployer: false,
+    paymentConfirmedByWorker: false,
     createdAt: 'Hari ini, 07.15 WIB',
   },
   {
@@ -1065,6 +1131,9 @@ const INITIAL_DEALS: JobDeal[] = [
     status: 'completed',
     agreedWage: 85000,
     agreedTerms: ['Alat kerja disediakan', 'Bayar tunai setelah selesai'],
+    checkinPin: '7314',
+    paymentConfirmedByEmployer: true,
+    paymentConfirmedByWorker: true,
     checkedInAt: '2 hari lalu, 08.55 WIB',
     completedAt: '2 hari lalu, 12.10 WIB',
     review: {
@@ -1093,6 +1162,9 @@ const INITIAL_DEALS: JobDeal[] = [
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
+    checkinPin: '5190',
+    paymentConfirmedByEmployer: false,
+    paymentConfirmedByWorker: false,
     checkedInAt: 'Hari ini, 08.25 WIB',
     createdAt: '25 menit lalu',
   },
@@ -1114,6 +1186,9 @@ const INITIAL_DEALS: JobDeal[] = [
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
+    checkinPin: '6204',
+    paymentConfirmedByEmployer: false,
+    paymentConfirmedByWorker: false,
     createdAt: '10 menit lalu',
   },
   {
@@ -1134,6 +1209,9 @@ const INITIAL_DEALS: JobDeal[] = [
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
+    checkinPin: '3182',
+    paymentConfirmedByEmployer: true,
+    paymentConfirmedByWorker: true,
     checkedInAt: '5 hari lalu, 07.55 WIB',
     completedAt: '5 hari lalu, 11.45 WIB',
     review: {
@@ -1162,6 +1240,9 @@ const INITIAL_DEALS: JobDeal[] = [
       'Minum disediakan',
       'Bayar tunai setelah selesai',
     ],
+    checkinPin: '8450',
+    paymentConfirmedByEmployer: true,
+    paymentConfirmedByWorker: true,
     checkedInAt: '1 minggu lalu, 08.50 WIB',
     completedAt: '1 minggu lalu, 13.00 WIB',
     review: {
@@ -1171,6 +1252,54 @@ const INITIAL_DEALS: JobDeal[] = [
       submittedAt: '1 minggu lalu, 13.15 WIB',
     },
     createdAt: '1 minggu lalu',
+  },
+  {
+    id: 'deal-emp-3',
+    refNumber: 'KJ-2612-128-A',
+    jobId: 'job-emp-2',
+    workerId: 'wrk-rudi',
+    workerName: 'Mas Rudi Hartono',
+    workerKtpStatus: 'verified',
+    workerAvgRating: 4.9,
+    workerCompletedJobs: 23,
+    workerCheckInRate: 99,
+    workerNote: 'Saya biasa pasang rak dinding dan ganti kunci pintu, lokasi dekat di Kasihan.',
+    distanceKm: 1.4,
+    status: 'pending',
+    agreedWage: 120000,
+    agreedTerms: [
+      'Alat kerja disediakan',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    checkinPin: '7192',
+    paymentConfirmedByEmployer: false,
+    paymentConfirmedByWorker: false,
+    createdAt: '20 menit lalu',
+  },
+  {
+    id: 'deal-emp-4',
+    refNumber: 'KJ-2612-128-B',
+    jobId: 'job-emp-2',
+    workerId: 'wrk-slamet',
+    workerName: 'Pak Slamet Riyadi',
+    workerKtpStatus: 'pending',
+    workerAvgRating: 4.6,
+    workerCompletedJobs: 9,
+    workerCheckInRate: 94,
+    workerNote: 'Rumah saya di Panggungharjo, siap datang besok pagi jam 09.00.',
+    distanceKm: 0.7,
+    status: 'pending',
+    agreedWage: 120000,
+    agreedTerms: [
+      'Alat kerja disediakan',
+      'Minum disediakan',
+      'Bayar tunai setelah selesai',
+    ],
+    checkinPin: '3904',
+    paymentConfirmedByEmployer: false,
+    paymentConfirmedByWorker: false,
+    createdAt: '10 menit lalu',
   },
 ]
 
@@ -1285,7 +1414,11 @@ const INITIAL_JOB_REPORTS: JobListingReport[] = [
   },
 ]
 
-const STORAGE_KEY = 'kerjain_demo_state_v3'
+const STORAGE_KEY = 'kerjain_demo_state_v5'
+
+function generateCheckinPin(): string {
+  return String(Math.floor(1000 + Math.random() * 9000))
+}
 let isApplyingExternalStorage = false
 let hasRegisteredStorageListener = false
 
@@ -1389,6 +1522,7 @@ export function useKerjaInState() {
   const gpsActive = useState<boolean>('kj-gps-active', () => true)
   const isSplashOpen = useState<boolean>('kj-splash-open', () => false)
   const isCreateJobOpen = useState<boolean>('kj-create-job-open', () => false)
+  const createJobPrefill = useState<CreateJobPrefill | null>('kj-create-job-prefill', () => null)
   const isQuickSwitchOpen = useState<boolean>('kj-quick-switch-open', () => false)
   const activeChatRoomId = useState<string>('kj-active-chat-room', () => 'room-admin')
 
@@ -1424,11 +1558,18 @@ export function useKerjaInState() {
   }
 
   function openCreateJobModal() {
+    createJobPrefill.value = null
+    isCreateJobOpen.value = true
+  }
+
+  function openCreateJobModalWithPrefill(prefill: CreateJobPrefill) {
+    createJobPrefill.value = prefill
     isCreateJobOpen.value = true
   }
 
   function closeCreateJobModal() {
     isCreateJobOpen.value = false
+    createJobPrefill.value = null
   }
 
   function toggleReadyToWork() {
@@ -1659,6 +1800,7 @@ export function useKerjaInState() {
       distanceKm: calculateHaversineKm(currentUser.value.coordinates, input.coordinates),
       status: 'open',
       urgent: true,
+      expiresAt: futureIsoHours(24),
       createdAt: 'Baru saja',
     }
 
@@ -1682,6 +1824,9 @@ export function useKerjaInState() {
           status: 'pending',
           agreedWage: newJob.wagePerPerson,
           agreedTerms: [...newJob.agreementTerms],
+          checkinPin: generateCheckinPin(),
+          paymentConfirmedByEmployer: false,
+          paymentConfirmedByWorker: false,
           createdAt: 'Baru saja',
         },
         ...deals.value,
@@ -1761,6 +1906,9 @@ export function useKerjaInState() {
       status: 'pending',
       agreedWage: job.wagePerPerson,
       agreedTerms: [...job.agreementTerms],
+      checkinPin: generateCheckinPin(),
+      paymentConfirmedByEmployer: false,
+      paymentConfirmedByWorker: false,
       createdAt: `Hari ini, ${nowTimeLabel()}`,
     }
 
@@ -1771,11 +1919,14 @@ export function useKerjaInState() {
     )
   }
 
-  function acceptApplicantDeal(dealId: string) {
+  function acceptApplicant(dealId: string) {
     const target = deals.value.find(d => d.id === dealId)
     if (!target) return
 
     target.status = 'accepted'
+    if (!target.checkinPin) {
+      target.checkinPin = generateCheckinPin()
+    }
     const job = jobs.value.find(j => j.id === target.jobId)
     if (job) {
       const acceptedCount = deals.value.filter(
@@ -1783,13 +1934,119 @@ export function useKerjaInState() {
       ).length
       if (acceptedCount >= job.workersNeeded) {
         job.status = 'filled'
+        for (const other of deals.value) {
+          if (other.jobId === job.id && other.id !== target.id && other.status === 'pending') {
+            other.status = 'rejected'
+            other.rejectionNote = 'Kuota pekerjaan telah terpenuhi'
+          }
+        }
       }
     }
 
     showFeedback(
-      `Kesepakatan terkunci dengan ${target.workerName} (${target.refNumber}). Alamat presisi kini terbuka untuk pekerja.`,
+      `Kesepakatan terkunci dengan ${target.workerName} (${target.refNumber}). PIN Kehadiran: ${target.checkinPin}.`,
       'success',
     )
+  }
+
+  function acceptApplicantDeal(dealId: string) {
+    acceptApplicant(dealId)
+  }
+
+  function rejectApplicant(dealId: string) {
+    const target = deals.value.find(d => d.id === dealId)
+    if (!target || target.status !== 'pending') return
+    target.status = 'rejected'
+    target.rejectionNote = 'Ditolak oleh pemberi kerja'
+    showFeedback(`Pelamar ${target.workerName} ditolak.`, 'info')
+  }
+
+  function cancelDeal(dealId: string, reason: string): { ok: boolean; error?: string } {
+    const cleanReason = reason.trim()
+    if (cleanReason.length < 3) {
+      return { ok: false, error: 'Alasan pembatalan wajib diisi minimal 3 karakter.' }
+    }
+
+    const target = deals.value.find(d => d.id === dealId)
+    if (!target) {
+      return { ok: false, error: 'Data kesepakatan tidak ditemukan.' }
+    }
+
+    if (target.status !== 'pending' && target.status !== 'accepted') {
+      return { ok: false, error: 'Kesepakatan yang sudah berjalan atau selesai tidak dapat dibatalkan.' }
+    }
+
+    target.status = 'cancelled'
+    target.cancellationReason = cleanReason
+    target.cancelledBy = currentUser.value.id
+
+    const job = jobs.value.find(j => j.id === target.jobId)
+    if (job && job.status === 'filled') {
+      const activeCount = deals.value.filter(
+        d => d.jobId === job.id && (d.status === 'accepted' || d.status === 'in_progress' || d.status === 'completed'),
+      ).length
+      if (activeCount < job.workersNeeded) {
+        job.status = 'open'
+      }
+    }
+
+    showFeedback(
+      `Kesepakatan ${target.refNumber} dibatalkan. Kuota lowongan dibuka kembali.`,
+      'warning',
+    )
+    return { ok: true }
+  }
+
+  function getPublicPassportByCode(code: string) {
+    const cleanCode = code.trim().toUpperCase()
+    const myCode = (currentUser.value.workerCode || 'KJ-ID-2026-084').toUpperCase()
+    if (!cleanCode || cleanCode !== myCode) {
+      return null
+    }
+
+    const completedDeals = deals.value.filter(
+      d => d.workerId === currentUser.value.id && d.status === 'completed',
+    )
+    const recentReviews = completedDeals
+      .filter(d => Boolean(d.review))
+      .slice(0, 4)
+      .map((deal) => {
+        const job = jobs.value.find(j => j.id === deal.jobId)
+        return {
+          id: deal.id,
+          jobTitle: job?.title || 'Pekerjaan Harian',
+          employerName: job?.employerName || 'Pemberi Kerja',
+          rating: deal.review!.rating,
+          comment: deal.review!.comment,
+          tags: deal.review!.tags,
+          submittedAt: deal.review!.submittedAt,
+        }
+      })
+
+    const milestoneAfterUrls = completedDeals
+      .filter(d => Boolean(d.milestoneAfterUrl))
+      .map((deal) => {
+        const job = jobs.value.find(j => j.id === deal.jobId)
+        return {
+          id: deal.id,
+          url: deal.milestoneAfterUrl!,
+          jobTitle: job?.title || 'Pekerjaan Harian',
+          dateLabel: deal.completedAt || job?.workDateLabel || '',
+        }
+      })
+
+    return {
+      fullName: currentUser.value.name,
+      workerCode: myCode,
+      kelurahan: currentUser.value.areaLabel,
+      isKtpVerified: currentUser.value.ktpStatus === 'verified',
+      completedJobsCount: currentUser.value.totalCompletedJobs,
+      checkInRate: currentUser.value.checkInRate ?? 98,
+      avgRating: currentUser.value.avgRating,
+      appreciationTags: currentUser.value.appreciationTags,
+      recentReviews,
+      milestoneAfterUrls,
+    }
   }
 
   function checkInDeal(dealId: string) {
@@ -1802,6 +2059,78 @@ export function useKerjaInState() {
       `Check-In berhasil dicatat pada ${target.checkedInAt}. Selamat bekerja dengan aman.`,
       'success',
     )
+  }
+
+  function verifyCheckInWithPin(
+    dealId: string,
+    inputPin: string,
+  ): { ok: boolean; error?: string } {
+    const target = deals.value.find(d => d.id === dealId)
+    if (!target) {
+      return { ok: false, error: 'Data kesepakatan tidak ditemukan.' }
+    }
+
+    const cleanPin = inputPin.replace(/\D/g, '').slice(0, 4)
+    if (cleanPin.length !== 4) {
+      return { ok: false, error: 'Masukkan 4 digit PIN kehadiran.' }
+    }
+
+    if (cleanPin !== target.checkinPin) {
+      return { ok: false, error: 'PIN kehadiran tidak cocok. Periksa kembali dengan pemberi kerja.' }
+    }
+
+    target.status = 'in_progress'
+    target.checkedInAt = `Hari ini, ${nowTimeLabel()}`
+    showFeedback(
+      `Check-In terverifikasi pada ${target.checkedInAt}. Selamat bekerja dengan aman.`,
+      'success',
+    )
+    return { ok: true }
+  }
+
+  function uploadMilestonePhoto(
+    dealId: string,
+    type: 'before' | 'after',
+    dataUrl: string,
+  ) {
+    const target = deals.value.find(d => d.id === dealId)
+    if (!target || !dataUrl) return
+
+    if (type === 'before') {
+      target.milestoneBeforeUrl = dataUrl
+    } else {
+      target.milestoneAfterUrl = dataUrl
+    }
+
+    showFeedback(
+      `Foto milestone ${type === 'before' ? 'Sebelum' : 'Sesudah'} berhasil dilampirkan.`,
+      'success',
+    )
+  }
+
+  function confirmCashPayment(dealId: string, role: 'employer' | 'worker') {
+    const target = deals.value.find(d => d.id === dealId)
+    if (!target) return
+
+    if (role === 'employer') {
+      target.paymentConfirmedByEmployer = true
+    } else {
+      target.paymentConfirmedByWorker = true
+    }
+
+    if (target.paymentConfirmedByEmployer && target.paymentConfirmedByWorker) {
+      showFeedback(
+        `Kuitansi Tunai Terverifikasi (${target.refNumber})! Kedua pihak telah mengonfirmasi pembayaran.`,
+        'success',
+      )
+    } else {
+      showFeedback(
+        role === 'employer'
+          ? 'Konfirmasi pembayaran tunai dicatat. Menunggu konfirmasi pekerja.'
+          : 'Konfirmasi terima tunai dicatat. Menunggu konfirmasi pemberi kerja.',
+        'info',
+      )
+    }
   }
 
   function completeAndReviewDeal(
@@ -2164,9 +2493,17 @@ export function useKerjaInState() {
           ...j,
           wageUnit: j.wageUnit || 'harian',
           isNegotiable: Boolean(j.isNegotiable),
+          expiresAt: j.expiresAt || futureIsoHours(24),
         }))
       }
-      if (Array.isArray(parsed.deals)) deals.value = parsed.deals
+      if (Array.isArray(parsed.deals)) {
+        deals.value = parsed.deals.map(d => ({
+          ...d,
+          checkinPin: d.checkinPin || generateCheckinPin(),
+          paymentConfirmedByEmployer: Boolean(d.paymentConfirmedByEmployer),
+          paymentConfirmedByWorker: Boolean(d.paymentConfirmedByWorker),
+        }))
+      }
       if (Array.isArray(parsed.chats)) chats.value = parsed.chats
       if (Array.isArray(parsed.reports)) reports.value = parsed.reports
       if (Array.isArray(parsed.jobReports)) jobReports.value = parsed.jobReports
@@ -2276,6 +2613,9 @@ export function useKerjaInState() {
         if (job.status === 'completed' || job.status === 'taken_down') {
           return false
         }
+        if (job.expiresAt && new Date(job.expiresAt).getTime() <= Date.now()) {
+          return false
+        }
         if (!includeOutsideRadius.value && job.distanceKm > radiusLimit) {
           return false
         }
@@ -2331,6 +2671,34 @@ export function useKerjaInState() {
     chats.value.reduce((sum, room) => sum + room.unreadCount, 0),
   )
 
+  const monthlyIncomeSummary = computed(() => {
+    const verifiedDeals = myWorkerDeals.value.filter(
+      d =>
+        d.status === 'completed' &&
+        d.paymentConfirmedByEmployer &&
+        d.paymentConfirmedByWorker,
+    )
+    const totalVerifiedAmount = verifiedDeals.reduce((sum, d) => sum + d.agreedWage, 0)
+    const receipts = verifiedDeals.map((deal) => {
+      const job = jobs.value.find(j => j.id === deal.jobId)
+      return {
+        deal,
+        jobTitle: job?.title || 'Pekerjaan Harian',
+        employerName: job?.employerName || 'Pemberi Kerja',
+        dateLabel: deal.completedAt || job?.workDateLabel || deal.createdAt,
+      }
+    })
+    const now = new Date()
+    const monthLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+
+    return {
+      totalVerifiedAmount,
+      verifiedDealsCount: verifiedDeals.length,
+      monthLabel,
+      receipts,
+    }
+  })
+
   return {
     currentUser,
     communityUsers,
@@ -2346,10 +2714,12 @@ export function useKerjaInState() {
     activeDealsBadgeCount,
     totalUnreadChats,
     activeSkillsSummary,
+    monthlyIncomeSummary,
     userMode,
     gpsActive,
     isSplashOpen,
     isCreateJobOpen,
+    createJobPrefill,
     isQuickSwitchOpen,
     activeChatRoomId,
     searchQuery,
@@ -2361,6 +2731,7 @@ export function useKerjaInState() {
     openSplash,
     closeSplash,
     openCreateJobModal,
+    openCreateJobModalWithPrefill,
     closeCreateJobModal,
     toggleReadyToWork,
     savePreferences,
@@ -2373,8 +2744,15 @@ export function useKerjaInState() {
     getUserDealForJob,
     getRemainingQuota,
     applyToJob,
+    acceptApplicant,
     acceptApplicantDeal,
+    rejectApplicant,
+    cancelDeal,
+    getPublicPassportByCode,
     checkInDeal,
+    verifyCheckInWithPin,
+    uploadMilestonePhoto,
+    confirmCashPayment,
     completeAndReviewDeal,
     submitDisputeReport,
     openOrCreateChatForJob,

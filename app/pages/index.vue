@@ -360,7 +360,7 @@ function handleChatClick(job: JobPosting) {
 
               <!-- Judul & Deskripsi -->
               <NuxtLink :to="`/jobs/${job.id}`" class="block group">
-                <h3 class="text-base font-semibold text-[#111827] group-hover:text-[#0F5C54] leading-snug line-clamp-2">
+                <h3 class="text-[15px] font-semibold text-[#111827] group-hover:text-[#0F5C54] leading-snug line-clamp-2 break-words">
                   {{ job.title }}
                 </h3>
                 <p class="text-xs font-normal text-[#6B7280] mt-1 leading-relaxed line-clamp-2">

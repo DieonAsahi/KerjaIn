@@ -119,11 +119,11 @@ function handleSubmit() {
         <div class="text-xs font-medium text-[#0F5C54]">
           KerjaIn • Pengaturan Profil Awal
         </div>
-        <h1 class="text-2xl font-semibold text-[#111827]">
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[#111827]">
           Lengkapi Profil Anda
         </h1>
         <p class="text-sm font-normal text-[#6B7280] leading-relaxed">
-          Lengkapi identitas dan preferensi kerja agar penawaran pekerjaan di sekitar kelurahan Anda sesuai.
+          Cukup lengkapi 3 data wajib (Nama Lengkap, Nomor WhatsApp, serta Lokasi &amp; Keahlian) untuk langsung masuk ke Beranda.
         </p>
       </header>
 
@@ -324,10 +324,10 @@ function handleSubmit() {
         <section class="p-5 sm:p-6 space-y-4">
           <div>
             <h2 class="text-base font-semibold text-[#111827]">
-              Verifikasi KTP (Opsional)
+              Verifikasi KTP
             </h2>
             <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
-              Anda dapat melengkapi dokumen KTP sekarang atau nanti melalui menu Profil.
+              (Opsional — bisa dilengkapi nanti sebelum mengunci kesepakatan)
             </p>
           </div>
 

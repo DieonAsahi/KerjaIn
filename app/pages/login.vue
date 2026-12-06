@@ -58,7 +58,7 @@ function handleGoogleLogin() {
         </div>
 
         <div class="space-y-1.5">
-          <h1 class="text-2xl font-semibold text-[#111827]">
+          <h1 class="text-xl font-semibold tracking-tight text-[#111827]">
             Masuk ke KerjaIn
           </h1>
           <p class="text-sm font-normal text-[#6B7280]">
@@ -157,6 +157,21 @@ function handleGoogleLogin() {
             Daftar sekarang
           </NuxtLink>
         </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 border-t border-[#E5E7EB]">
+          <NuxtLink
+            to="/mulai"
+            class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
+          >
+            Lihat Panduan Awal
+          </NuxtLink>
+          <NuxtLink
+            to="/"
+            class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#0F5C54] hover:underline transition-colors"
+          >
+            Masuk Tanpa Login (Pratinjau)
+          </NuxtLink>
+        </div>
       </div>
     </section>
   </div>

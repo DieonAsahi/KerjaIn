@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   Check,
   Info,
@@ -23,6 +23,7 @@ const router = useRouter()
 const {
   currentUser,
   isCreateJobOpen,
+  createJobPrefill,
   closeCreateJobModal,
   createJob,
 } = useKerjaInState()
@@ -58,12 +59,41 @@ watch([category, durationHours, wageUnit], () => {
   formError.value = ''
 })
 
-watch(isCreateJobOpen, (open) => {
-  if (open) {
-    selectedArea.value = currentUser.value.areaLabel
-    formError.value = ''
-    wagePerPerson.value = wageGuide.value.suggested
+watch(isCreateJobOpen, async (open) => {
+  if (!open) return
+  selectedArea.value = currentUser.value.areaLabel
+  formError.value = ''
+
+  const prefill = createJobPrefill.value
+  if (prefill) {
+    if (prefill.title) title.value = prefill.title
+    if (prefill.category) category.value = prefill.category
+    if (prefill.durationHours) durationHours.value = prefill.durationHours
+    if (prefill.wageUnit) wageUnit.value = prefill.wageUnit
+    if (typeof prefill.isNegotiable === 'boolean') isNegotiable.value = prefill.isNegotiable
+    if (prefill.agreementTerms && prefill.agreementTerms.length > 0) {
+      selectedTerms.value = [...prefill.agreementTerms]
+    }
+    await nextTick()
+    if (prefill.wagePerPerson) {
+      wagePerPerson.value = prefill.wagePerPerson
+    }
+    return
   }
+
+  title.value = ''
+  category.value = 'Angkut & Pindahan'
+  description.value = ''
+  exactAddress.value = ''
+  workersNeeded.value = 1
+  workDateLabel.value = 'Besok'
+  workTimeLabel.value = '08.00 WIB'
+  durationHours.value = 4
+  wageUnit.value = 'borongan'
+  isNegotiable.value = false
+  selectedTerms.value = ['Minum disediakan', 'Bayar tunai setelah selesai']
+  await nextTick()
+  wagePerPerson.value = wageGuide.value.suggested
 })
 
 function toggleTerm(term: string) {

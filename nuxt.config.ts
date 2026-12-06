@@ -76,7 +76,7 @@ export default defineNuxtConfig({
       description: 'Platform pencocokan pekerja harian berbasis radius lokasi terdekat',
       lang: 'id',
       theme_color: '#0F5C54',
-      background_color: '#F6F5F1',
+      background_color: '#F8F8F6',
       display: 'standalone',
       orientation: 'portrait',
       start_url: '/',

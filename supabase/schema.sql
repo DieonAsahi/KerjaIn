@@ -19,7 +19,11 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'job_status') THEN
-    CREATE TYPE public.job_status AS ENUM ('open', 'filled', 'completed', 'cancelled');
+    CREATE TYPE public.job_status AS ENUM ('open', 'filled', 'completed', 'cancelled', 'taken_down');
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'wage_unit_type') THEN
+    CREATE TYPE public.wage_unit_type AS ENUM ('per_jam', 'harian', 'borongan');
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'application_status') THEN
@@ -88,12 +92,15 @@ CREATE TABLE IF NOT EXISTS public.jobs (
   agreement_terms TEXT[] NOT NULL DEFAULT '{}'::text[],
   workers_needed INTEGER NOT NULL DEFAULT 1 CHECK (workers_needed >= 1),
   wage_per_person INTEGER NOT NULL CHECK (wage_per_person >= 10000),
+  wage_unit public.wage_unit_type NOT NULL DEFAULT 'harian',
+  is_negotiable BOOLEAN NOT NULL DEFAULT FALSE,
   work_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   duration_hours INTEGER NOT NULL DEFAULT 4 CHECK (duration_hours >= 1),
   exact_location GEOGRAPHY (POINT, 4326) NOT NULL,
   public_area_label TEXT NOT NULL,
   exact_address TEXT NOT NULL,
   status public.job_status NOT NULL DEFAULT 'open',
+  expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '24 hours'),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -109,6 +116,13 @@ CREATE TABLE IF NOT EXISTS public.job_applications (
   status public.application_status NOT NULL DEFAULT 'pending',
   agreed_wage INTEGER,
   agreed_terms TEXT[] NOT NULL DEFAULT '{}'::text[],
+  checkin_pin CHAR(4),
+  milestone_before_url TEXT,
+  milestone_after_url TEXT,
+  payment_confirmed_by_employer BOOLEAN NOT NULL DEFAULT FALSE,
+  payment_confirmed_by_worker BOOLEAN NOT NULL DEFAULT FALSE,
+  cancellation_reason TEXT CHECK (cancellation_reason IS NULL OR char_length(trim(cancellation_reason)) BETWEEN 3 AND 300),
+  cancelled_by UUID REFERENCES public.profiles (id) ON DELETE SET NULL,
   checked_in_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -173,6 +187,17 @@ CREATE TABLE IF NOT EXISTS public.push_subscriptions (
   endpoint TEXT NOT NULL UNIQUE,
   p256dh TEXT NOT NULL,
   auth TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3.10 Laporan Lowongan Tidak Wajar
+CREATE TABLE IF NOT EXISTS public.job_reports (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  job_id UUID NOT NULL REFERENCES public.jobs (id) ON DELETE CASCADE,
+  reporter_id UUID NOT NULL REFERENCES public.profiles (id) ON DELETE CASCADE,
+  reason TEXT NOT NULL CHECK (char_length(trim(reason)) BETWEEN 3 AND 120),
+  note TEXT CHECK (note IS NULL OR char_length(note) <= 1000),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'dismissed', 'taken_down')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -399,6 +424,221 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.get_accepted_job_details(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_accepted_job_details(UUID) TO authenticated, service_role;
 
+-- 5.3b RPC Aman untuk Pemberi Kerja membaca checkin_pin pekerja yang sudah accepted
+CREATE OR REPLACE FUNCTION public.get_employer_checkin_pin(p_application_id UUID)
+RETURNS CHAR(4)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_pin CHAR(4);
+  v_employer_id UUID;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autentikasi diperlukan.';
+  END IF;
+
+  SELECT ja.checkin_pin, j.employer_id
+  INTO v_pin, v_employer_id
+  FROM public.job_applications ja
+  JOIN public.jobs j ON j.id = ja.job_id
+  WHERE ja.id = p_application_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data kesepakatan tidak ditemukan.';
+  END IF;
+
+  IF auth.uid() <> v_employer_id AND NOT public.is_kerjain_admin() THEN
+    RAISE EXCEPTION 'Akses ditolak: hanya pemberi kerja pemilik lowongan yang dapat melihat PIN kehadiran.';
+  END IF;
+
+  RETURN v_pin;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.get_employer_checkin_pin(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_employer_checkin_pin(UUID) TO authenticated, service_role;
+
+-- 5.3c RPC Aman untuk Pekerja memverifikasi kehadiran via PIN 4-digit
+CREATE OR REPLACE FUNCTION public.verify_checkin_pin(p_application_id UUID, p_pin TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_app public.job_applications%ROWTYPE;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autentikasi diperlukan untuk melakukan Check-In.';
+  END IF;
+
+  SELECT * INTO v_app
+  FROM public.job_applications
+  WHERE id = p_application_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data kesepakatan tidak ditemukan.';
+  END IF;
+
+  IF v_app.worker_id <> auth.uid() THEN
+    RAISE EXCEPTION 'Akses ditolak: hanya pekerja terkait yang dapat melakukan Check-In.';
+  END IF;
+
+  IF v_app.status <> 'accepted' THEN
+    RAISE EXCEPTION 'Check-In hanya tersedia saat status kesepakatan masih accepted.';
+  END IF;
+
+  IF v_app.checkin_pin IS NULL OR v_app.checkin_pin <> TRIM(p_pin) THEN
+    RETURN FALSE;
+  END IF;
+
+  UPDATE public.job_applications
+  SET
+    status = 'in_progress',
+    checked_in_at = NOW(),
+    updated_at = NOW()
+  WHERE id = p_application_id;
+
+  RETURN TRUE;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.verify_checkin_pin(UUID, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.verify_checkin_pin(UUID, TEXT) TO authenticated, service_role;
+
+-- 5.3d RPC Aman untuk Pembatalan Kesepakatan & Pengembalian Kuota Lowongan
+CREATE OR REPLACE FUNCTION public.cancel_job_deal(p_application_id UUID, p_reason TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_app public.job_applications%ROWTYPE;
+  v_employer_id UUID;
+  v_workers_needed INTEGER;
+  v_active_count INTEGER;
+  v_clean_reason TEXT;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autentikasi diperlukan untuk membatalkan kesepakatan.';
+  END IF;
+
+  v_clean_reason := trim(COALESCE(p_reason, ''));
+  IF char_length(v_clean_reason) < 3 OR char_length(v_clean_reason) > 300 THEN
+    RAISE EXCEPTION 'Alasan pembatalan wajib diisi (3–300 karakter).';
+  END IF;
+
+  SELECT * INTO v_app
+  FROM public.job_applications
+  WHERE id = p_application_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data kesepakatan tidak ditemukan.';
+  END IF;
+
+  SELECT employer_id, workers_needed
+  INTO v_employer_id, v_workers_needed
+  FROM public.jobs
+  WHERE id = v_app.job_id;
+
+  IF auth.uid() <> v_app.worker_id AND auth.uid() <> v_employer_id AND NOT public.is_kerjain_admin() THEN
+    RAISE EXCEPTION 'Akses ditolak: hanya pekerja atau pemberi kerja terkait yang dapat membatalkan kesepakatan.';
+  END IF;
+
+  IF v_app.status NOT IN ('pending', 'accepted') THEN
+    RAISE EXCEPTION 'Pembatalan tidak diizinkan karena pekerjaan sudah berjalan atau selesai.';
+  END IF;
+
+  UPDATE public.job_applications
+  SET
+    status = 'cancelled',
+    cancellation_reason = v_clean_reason,
+    cancelled_by = auth.uid(),
+    updated_at = NOW()
+  WHERE id = p_application_id;
+
+  SELECT COUNT(*)
+  INTO v_active_count
+  FROM public.job_applications
+  WHERE job_id = v_app.job_id
+    AND status IN ('accepted', 'in_progress', 'completed');
+
+  IF v_active_count < v_workers_needed THEN
+    UPDATE public.jobs
+    SET status = 'open', updated_at = NOW()
+    WHERE id = v_app.job_id AND status = 'filled';
+  END IF;
+
+  RETURN TRUE;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.cancel_job_deal(UUID, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.cancel_job_deal(UUID, TEXT) TO authenticated, service_role;
+
+-- 5.3e RPC Publik Paspor Kerja Digital (Hanya Data Non-Sensitif)
+CREATE OR REPLACE FUNCTION public.get_public_worker_passport(p_worker_code TEXT)
+RETURNS TABLE (
+  full_name TEXT,
+  worker_code TEXT,
+  kelurahan TEXT,
+  is_ktp_verified BOOLEAN,
+  completed_jobs_count INTEGER,
+  checkin_rate INTEGER,
+  avg_rating NUMERIC,
+  appreciation_tags JSONB,
+  milestone_after_urls TEXT[]
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_profile public.profiles%ROWTYPE;
+BEGIN
+  SELECT p.*
+  INTO v_profile
+  FROM public.profiles p
+  WHERE ('KJ-ID-' || UPPER(SUBSTRING(REPLACE(p.id::text, '-', ''), 1, 8))) = UPPER(trim(COALESCE(p_worker_code, '')))
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    v_profile.full_name,
+    ('KJ-ID-' || UPPER(SUBSTRING(REPLACE(v_profile.id::text, '-', ''), 1, 8)))::TEXT AS worker_code,
+    v_profile.area_label AS kelurahan,
+    (v_profile.ktp_status = 'verified') AS is_ktp_verified,
+    v_profile.total_completed_jobs AS completed_jobs_count,
+    98 AS checkin_rate,
+    v_profile.avg_rating,
+    v_profile.appreciation_tags,
+    COALESCE(
+      ARRAY(
+        SELECT ja.milestone_after_url
+        FROM public.job_applications ja
+        WHERE ja.worker_id = v_profile.id
+          AND ja.status = 'completed'
+          AND ja.milestone_after_url IS NOT NULL
+        ORDER BY ja.completed_at DESC
+        LIMIT 6
+      ),
+      '{}'::text[]
+    ) AS milestone_after_urls;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.get_public_worker_passport(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_public_worker_passport(TEXT) TO anon, authenticated;
+
 -- 5.4 RPC Spasial: Mencari pekerja cocok dalam radius menggunakan ST_DWithin
 CREATE OR REPLACE FUNCTION public.get_matching_workers_for_job(p_job_id UUID)
 RETURNS TABLE (
@@ -534,14 +774,39 @@ GRANT SELECT (
   agreement_terms,
   workers_needed,
   wage_per_person,
+  wage_unit,
+  is_negotiable,
   work_date,
   duration_hours,
   public_area_label,
   status,
+  expires_at,
   created_at,
   updated_at
 ) ON public.jobs TO anon, authenticated;
 GRANT INSERT, UPDATE ON public.jobs TO authenticated;
+
+-- Cabut hak baca kolom checkin_pin dari job_applications agar pekerja tidak bisa mengintip via REST API
+REVOKE SELECT (checkin_pin) ON public.job_applications FROM anon, authenticated;
+GRANT SELECT (
+  id,
+  ref_number,
+  job_id,
+  worker_id,
+  distance_km,
+  worker_note,
+  status,
+  agreed_wage,
+  agreed_terms,
+  milestone_before_url,
+  milestone_after_url,
+  payment_confirmed_by_employer,
+  payment_confirmed_by_worker,
+  checked_in_at,
+  completed_at,
+  created_at,
+  updated_at
+) ON public.job_applications TO authenticated;
 
 -- View jobs_safe_feed berjalan dengan security_invoker = false (owned by postgres)
 -- sehingga daftar lowongan publik tetap tampil tanpa membocorkan alamat/koordinat presisi.
@@ -561,10 +826,13 @@ SELECT
   j.agreement_terms,
   j.workers_needed,
   j.wage_per_person,
+  j.wage_unit,
+  j.is_negotiable,
   j.work_date,
   j.duration_hours,
   j.public_area_label,
   j.status,
+  j.expires_at,
   j.created_at,
   CASE
     WHEN public.can_access_locked_job_details(j.id) THEN j.exact_address
@@ -579,7 +847,8 @@ SELECT
     ELSE NULL
   END AS phone_whatsapp
 FROM public.jobs j
-JOIN public.profiles p ON p.id = j.employer_id;
+JOIN public.profiles p ON p.id = j.employer_id
+WHERE j.status = 'open' AND j.expires_at > NOW();
 
 GRANT SELECT ON public.jobs_safe_feed TO anon, authenticated;
 
@@ -682,6 +951,9 @@ BEGIN
     IF CARDINALITY(NEW.agreed_terms) = 0 THEN
       NEW.agreed_terms := v_job_terms;
     END IF;
+    IF NEW.checkin_pin IS NULL THEN
+      NEW.checkin_pin := LPAD((FLOOR(RANDOM() * 9000 + 1000))::INT::TEXT, 4, '0');
+    END IF;
   END IF;
 
   SELECT COUNT(*)
@@ -737,8 +1009,10 @@ BEGIN
          OR NEW.agreed_terms IS DISTINCT FROM OLD.agreed_terms
          OR NEW.job_id IS DISTINCT FROM OLD.job_id
          OR NEW.worker_id IS DISTINCT FROM OLD.worker_id
-         OR NEW.ref_number IS DISTINCT FROM OLD.ref_number THEN
-        RAISE EXCEPTION 'Pelanggaran keamanan: pekerja tidak diizinkan mengubah nominal atau ketentuan kesepakatan.';
+         OR NEW.ref_number IS DISTINCT FROM OLD.ref_number
+         OR NEW.checkin_pin IS DISTINCT FROM OLD.checkin_pin
+         OR NEW.payment_confirmed_by_employer IS DISTINCT FROM OLD.payment_confirmed_by_employer THEN
+        RAISE EXCEPTION 'Pelanggaran keamanan: pekerja tidak diizinkan mengubah nominal, PIN, atau konfirmasi pemberi kerja.';
       END IF;
 
       IF NEW.status IS DISTINCT FROM OLD.status THEN
@@ -749,6 +1023,12 @@ BEGIN
         ) THEN
           RAISE EXCEPTION 'Pelanggaran alur kerja: transisi status lamaran tidak diizinkan untuk pekerja.';
         END IF;
+      END IF;
+    ELSIF auth.uid() = v_employer_id AND auth.uid() <> OLD.worker_id THEN
+      IF NEW.payment_confirmed_by_worker IS DISTINCT FROM OLD.payment_confirmed_by_worker
+         OR NEW.milestone_before_url IS DISTINCT FROM OLD.milestone_before_url
+         OR NEW.milestone_after_url IS DISTINCT FROM OLD.milestone_after_url THEN
+        RAISE EXCEPTION 'Pelanggaran keamanan: pemberi kerja tidak diizinkan mengubah konfirmasi pekerja atau foto milestone pekerja.';
       END IF;
     END IF;
   END IF;
@@ -776,6 +1056,7 @@ ALTER TABLE public.chat_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dispute_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.push_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.job_reports ENABLE ROW LEVEL SECURITY;
 
 -- 8.1 RLS: profiles
 DROP POLICY IF EXISTS "profiles_select_authenticated" ON public.profiles;
@@ -986,6 +1267,26 @@ CREATE POLICY "push_subs_manage_own"
   TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
+
+-- 8.10 RLS: job_reports
+DROP POLICY IF EXISTS "job_reports_insert_authenticated" ON public.job_reports;
+CREATE POLICY "job_reports_insert_authenticated"
+  ON public.job_reports FOR INSERT
+  TO authenticated
+  WITH CHECK (reporter_id = auth.uid());
+
+DROP POLICY IF EXISTS "job_reports_select_admin_only" ON public.job_reports;
+CREATE POLICY "job_reports_select_admin_only"
+  ON public.job_reports FOR SELECT
+  TO authenticated
+  USING (public.is_kerjain_admin());
+
+DROP POLICY IF EXISTS "job_reports_update_admin_only" ON public.job_reports;
+CREATE POLICY "job_reports_update_admin_only"
+  ON public.job_reports FOR UPDATE
+  TO authenticated
+  USING (public.is_kerjain_admin())
+  WITH CHECK (public.is_kerjain_admin());
 
 -- ============================================================================
 -- 9. PRIVATE STORAGE BUCKET DOKUMEN KTP & POLICY RLS

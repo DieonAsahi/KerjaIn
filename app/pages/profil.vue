@@ -2,15 +2,19 @@
 import { computed, ref } from 'vue'
 import {
   Award,
+  Camera,
   CheckCircle2,
   Clock,
   LogOut,
   MapPin,
+  Printer,
+  Receipt,
   Share2,
   ShieldCheck,
   SlidersHorizontal,
   Star,
   Upload,
+  X,
 } from 'lucide-vue-next'
 import { formatRupiah } from '~/composables/useKerjaInState'
 
@@ -26,6 +30,7 @@ const {
   jobs,
   deals,
   activeSkillsSummary,
+  monthlyIncomeSummary,
   openSplash,
   showFeedback,
   submitKtpVerification,
@@ -35,6 +40,7 @@ const {
 type ProfilTab = 'riwayat' | 'pengaturan'
 
 const activeTab = ref<ProfilTab>('riwayat')
+const isSlipModalOpen = ref(false)
 const nikLast4 = ref('8810')
 const selectedFileName = ref('')
 
@@ -65,6 +71,16 @@ const completedHistory = computed(() =>
     }),
 )
 
+const workGalleryItems = computed(() =>
+  completedHistory.value.filter(item => Boolean(item.deal.milestoneAfterUrl)),
+)
+
+function triggerPrint() {
+  if (import.meta.client) {
+    window.print()
+  }
+}
+
 function handleFileMock(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -79,7 +95,7 @@ function handleSubmitKtp() {
 
 async function handleSharePassport() {
   if (import.meta.client) {
-    const shareUrl = window.location.href
+    const shareUrl = `${window.location.origin}/paspor/${workerCode.value}`
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareUrl)
@@ -98,7 +114,7 @@ function handleLogout() {
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print:hidden">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- KOLOM KIRI (lg:col-span-4): Kartu Paspor Kerja Digital -->
       <aside class="lg:col-span-4 lg:sticky lg:top-24">
@@ -232,15 +248,24 @@ function handleLogout() {
               </div>
             </div>
 
-            <!-- Tombol Bagikan Paspor Kerja -->
-            <button
-              type="button"
-              class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
-              @click="handleSharePassport"
-            >
-              <Share2 class="w-4 h-4 shrink-0" />
-              <span>Bagikan Paspor Kerja</span>
-            </button>
+            <!-- Tombol Bagikan Paspor Kerja & Pratinjau Publik -->
+            <div class="space-y-1.5">
+              <button
+                type="button"
+                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                @click="handleSharePassport"
+              >
+                <Share2 class="w-4 h-4 shrink-0" />
+                <span>Bagikan Paspor Kerja</span>
+              </button>
+
+              <NuxtLink
+                :to="`/paspor/${workerCode}`"
+                class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium text-[#0F5C54] hover:bg-[#F0F7F6] flex items-center justify-center transition-colors"
+              >
+                Pratinjau Paspor Publik
+              </NuxtLink>
+            </div>
           </div>
         </section>
       </aside>
@@ -291,6 +316,88 @@ function handleLogout() {
           aria-label="Riwayat dan Ulasan Pekerjaan"
           class="space-y-4"
         >
+          <!-- Rekap Penghasilan & Kuitansi (Slip Gaji Informal) -->
+          <div class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-[#0F5C54] inline-flex items-center gap-1.5">
+                  <Receipt class="w-4 h-4 shrink-0" />
+                  <span>Rekap Penghasilan & Kuitansi (Slip Gaji Informal)</span>
+                </div>
+                <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                  Periode {{ monthlyIncomeSummary.monthLabel }} • Berdasarkan kuitansi tunai terverifikasi dua arah.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-xs font-medium text-[#111827] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                @click="isSlipModalOpen = true"
+              >
+                <Printer class="w-4 h-4 text-[#0F5C54]" />
+                <span>Cetak / Simpan Rekap</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5">
+                <div class="text-[11px] font-normal text-[#6B7280]">
+                  Total Penghasilan Terverifikasi (Bulan Ini)
+                </div>
+                <div class="text-lg font-semibold text-[#0F5C54] mt-0.5 tabular-nums">
+                  {{ formatRupiah(monthlyIncomeSummary.totalVerifiedAmount) }}
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5">
+                <div class="text-[11px] font-normal text-[#6B7280]">
+                  Transaksi Tunai Terverifikasi
+                </div>
+                <div class="text-lg font-semibold text-[#111827] mt-0.5 tabular-nums">
+                  {{ monthlyIncomeSummary.verifiedDealsCount }} Kuitansi Sah
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Galeri Hasil Kerja (jika ada foto milestone Sesudah) -->
+          <div
+            v-if="workGalleryItems.length > 0"
+            class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-3"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-[#111827] inline-flex items-center gap-1.5">
+                <Camera class="w-4 h-4 text-[#0F5C54]" />
+                <span>Galeri Hasil Kerja</span>
+              </h2>
+              <span class="text-xs text-[#6B7280] tabular-nums">
+                {{ workGalleryItems.length }} foto
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div
+                v-for="item in workGalleryItems"
+                :key="item.deal.id"
+                class="rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] overflow-hidden"
+              >
+                <img
+                  :src="item.deal.milestoneAfterUrl"
+                  :alt="item.job?.title || 'Hasil Kerja'"
+                  class="w-full h-28 object-cover"
+                >
+                <div class="p-2.5">
+                  <div class="text-xs font-medium text-[#111827] truncate">
+                    {{ item.job?.title || 'Pekerjaan Harian' }}
+                  </div>
+                  <div class="text-[11px] text-[#6B7280] truncate">
+                    {{ item.deal.completedAt || item.job?.workDateLabel }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-[#111827]">
               Riwayat Pekerjaan & Ulasan Warga
@@ -516,5 +623,110 @@ function handleLogout() {
         </section>
       </div>
     </div>
+
+    <!-- MODAL RINGKASAN SLIP GAJI INFORMAL -->
+    <Teleport to="body">
+      <div
+        v-if="isSlipModalOpen"
+        class="fixed inset-0 z-50 bg-[#111827]/40 flex items-end md:items-center justify-center md:p-4 font-sans"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="slip-modal-title"
+        @click.self="isSlipModalOpen = false"
+      >
+        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden print:max-h-none print:border-0 print:rounded-none">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0 print:hidden">
+            <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 id="slip-modal-title" class="text-base font-semibold text-[#111827]">
+                  Slip Gaji Informal • KerjaIn
+                </h2>
+                <p class="text-xs text-[#6B7280] mt-0.5">
+                  {{ currentUser.name }} ({{ workerCode }}) • {{ monthlyIncomeSummary.monthLabel }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                aria-label="Tutup ringkasan rekap"
+                @click="isSlipModalOpen = false"
+              >
+                <X class="w-5 h-5 text-[#6B7280]" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="printable-slip"
+            class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1 print:bg-white print:p-0 print:overflow-visible"
+          >
+            <div class="hidden print:block pb-3 border-b border-[#E5E7EB]">
+              <div class="text-base font-semibold text-[#111827]">
+                Slip Gaji Informal • KerjaIn
+              </div>
+              <div class="text-xs text-[#6B7280] mt-0.5">
+                {{ currentUser.name }} ({{ workerCode }}) • {{ monthlyIncomeSummary.monthLabel }}
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+                <div>
+                  <div class="text-xs text-[#6B7280]">Total Penghasilan Terverifikasi</div>
+                  <div class="text-xl font-semibold text-[#0F5C54] tabular-nums">
+                    {{ formatRupiah(monthlyIncomeSummary.totalVerifiedAmount) }}
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-[#6B7280]">Jumlah Kuitansi Sah</div>
+                  <div class="text-sm font-semibold text-[#111827] tabular-nums">
+                    {{ monthlyIncomeSummary.verifiedDealsCount }} Pekerjaan
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="monthlyIncomeSummary.receipts.length > 0" class="space-y-2.5">
+                <div
+                  v-for="row in monthlyIncomeSummary.receipts"
+                  :key="row.deal.id"
+                  class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-[#E5E7EB] last:border-0 text-xs"
+                >
+                  <div class="min-w-0">
+                    <div class="font-medium text-[#111827] truncate">{{ row.jobTitle }}</div>
+                    <div class="text-[#6B7280] truncate">
+                      {{ row.employerName }} • {{ row.deal.refNumber }} • {{ row.dateLabel }}
+                    </div>
+                  </div>
+                  <div class="font-semibold text-[#0F5C54] shrink-0 tabular-nums">
+                    {{ formatRupiah(row.deal.agreedWage) }}
+                  </div>
+                </div>
+              </div>
+              <p v-else class="text-xs text-[#6B7280] text-center py-4">
+                Belum ada kuitansi tunai terverifikasi dua arah pada bulan ini.
+              </p>
+            </div>
+          </div>
+
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end shrink-0 print:hidden">
+            <button
+              type="button"
+              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-sm font-medium text-[#111827]"
+              @click="isSlipModalOpen = false"
+            >
+              Tutup
+            </button>
+            <button
+              type="button"
+              class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center justify-center gap-2"
+              @click="triggerPrint"
+            >
+              <Printer class="w-4 h-4" />
+              <span>Cetak / Simpan PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>

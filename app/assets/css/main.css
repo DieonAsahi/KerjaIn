@@ -43,3 +43,19 @@
   background-color: #F8F8F6;
   border: 1px solid #E5E7EB;
 }
+
+@media print {
+  html,
+  body {
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+  }
+
+  #printable-slip {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    background-color: #FFFFFF !important;
+  }
+}

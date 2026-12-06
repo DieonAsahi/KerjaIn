@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -26,12 +26,30 @@ const {
   initPersistedState,
 } = useKerjaInState()
 
-const isStandaloneRoute = computed(() =>
-  ['/login', '/register', '/onboarding-profil'].includes(route.path),
+const isStandaloneRoute = computed(
+  () =>
+    ['/login', '/register', '/onboarding-profil', '/mulai', '/verifikasi-otp'].includes(route.path) ||
+    route.path.startsWith('/paspor'),
 )
+
+const isOffline = ref(false)
+
+function syncOnlineStatus() {
+  if (typeof navigator !== 'undefined') {
+    isOffline.value = !navigator.onLine
+  }
+}
 
 onMounted(() => {
   initPersistedState()
+  syncOnlineStatus()
+  window.addEventListener('online', syncOnlineStatus)
+  window.addEventListener('offline', syncOnlineStatus)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('online', syncOnlineStatus)
+  window.removeEventListener('offline', syncOnlineStatus)
 })
 
 function isRouteActive(path: string): boolean {
@@ -50,15 +68,17 @@ function selectAreaQuickly(preset: AreaPreset) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F8F6] text-[#111827] flex flex-col font-sans">
-    <!-- Top Navigation Bar Web -->
+  <div class="min-h-screen bg-[#F8F8F6] text-[#111827] flex flex-col font-sans overflow-x-hidden">
+    <SplashScreen v-if="!route.path.startsWith('/paspor')" />
+
+    <!-- Top Navigation Bar Web & Mobile -->
     <header
       v-if="!isStandaloneRoute"
-      class="sticky top-0 z-30 bg-white border-b border-gray-200"
+      class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E5E7EB] print:hidden"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <!-- Kiri: Logo KerjaIn -->
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-3">
+        <!-- Kiri: Logo KerjaIn & Lokasi (Desktop) -->
+        <div class="flex items-center gap-2.5 min-w-0">
           <NuxtLink
             to="/"
             class="flex items-center gap-2 shrink-0 min-h-[44px]"
@@ -67,14 +87,14 @@ function selectAreaQuickly(preset: AreaPreset) {
             <div class="w-8 h-8 rounded-lg bg-[#0F5C54] flex items-center justify-center shrink-0">
               <MapPin class="w-4 h-4 text-white" stroke-width="2" />
             </div>
-            <span class="text-lg font-semibold tracking-tight text-[#0F5C54]">
+            <span class="text-base md:text-lg font-semibold tracking-tight text-[#0F5C54]">
               KerjaIn
             </span>
           </NuxtLink>
 
           <button
             type="button"
-            class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs font-normal text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] transition-colors truncate"
+            class="hidden md:inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-normal text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] transition-colors truncate"
             @click="isQuickSwitchOpen = true"
           >
             <span class="w-1.5 h-1.5 rounded-full bg-[#0F5C54] shrink-0" />
@@ -82,18 +102,18 @@ function selectAreaQuickly(preset: AreaPreset) {
           </button>
         </div>
 
-        <!-- Tengah: Menu Teks Bersih Desktop (md ke atas) -->
+        <!-- Tengah: Menu Teks Bersih Desktop (md ke atas) dengan Garis Bawah 2px -->
         <nav
           aria-label="Navigasi Web"
-          class="hidden md:flex items-center gap-1"
+          class="hidden md:flex items-center gap-2 h-full"
         >
           <NuxtLink
             to="/"
-            class="min-h-[44px] px-3.5 py-2 rounded-lg text-sm transition-colors inline-flex items-center"
+            class="h-full px-3 text-sm transition-colors inline-flex items-center border-b-2"
             :class="
               isRouteActive('/')
-                ? 'text-[#0F5C54] font-semibold bg-[#F0F7F6]'
-                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] font-medium'
+                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
             Beranda
@@ -101,17 +121,17 @@ function selectAreaQuickly(preset: AreaPreset) {
 
           <NuxtLink
             to="/aktivitas"
-            class="min-h-[44px] px-3.5 py-2 rounded-lg text-sm transition-colors inline-flex items-center gap-1.5"
+            class="h-full px-3 text-sm transition-colors inline-flex items-center gap-1.5 border-b-2"
             :class="
               isRouteActive('/aktivitas')
-                ? 'text-[#0F5C54] font-semibold bg-[#F0F7F6]'
-                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] font-medium'
+                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
             <span>Aktivitas</span>
             <span
               v-if="activeDealsBadgeCount > 0"
-              class="text-xs font-medium text-[#0F5C54]"
+              class="text-xs font-medium text-[#0F5C54] tabular-nums"
             >
               ({{ activeDealsBadgeCount }})
             </span>
@@ -119,17 +139,17 @@ function selectAreaQuickly(preset: AreaPreset) {
 
           <NuxtLink
             to="/obrolan"
-            class="min-h-[44px] px-3.5 py-2 rounded-lg text-sm transition-colors inline-flex items-center gap-1.5"
+            class="h-full px-3 text-sm transition-colors inline-flex items-center gap-1.5 border-b-2"
             :class="
               isRouteActive('/obrolan')
-                ? 'text-[#0F5C54] font-semibold bg-[#F0F7F6]'
-                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] font-medium'
+                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
             <span>Obrolan</span>
             <span
               v-if="totalUnreadChats > 0"
-              class="text-xs font-medium text-[#0F5C54]"
+              class="text-xs font-medium text-[#0F5C54] tabular-nums"
             >
               ({{ totalUnreadChats }})
             </span>
@@ -137,30 +157,67 @@ function selectAreaQuickly(preset: AreaPreset) {
 
           <NuxtLink
             to="/profil"
-            class="min-h-[44px] px-3.5 py-2 rounded-lg text-sm transition-colors inline-flex items-center"
+            class="h-full px-3 text-sm transition-colors inline-flex items-center border-b-2"
             :class="
               isRouteActive('/profil') || isRouteActive('/admin')
-                ? 'text-[#0F5C54] font-semibold bg-[#F0F7F6]'
-                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] font-medium'
+                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
             Profil
           </NuxtLink>
         </nav>
 
-        <!-- Kanan: Tombol Tawarkan Kerja -->
-        <div class="flex items-center gap-2 shrink-0">
+        <!-- Kanan Desktop: Masuk + CTA Tawarkan Kerja -->
+        <div class="hidden md:flex items-center gap-3 shrink-0">
+          <NuxtLink
+            to="/login"
+            class="min-h-[44px] px-3 text-xs font-medium text-[#6B7280] hover:text-[#111827] inline-flex items-center transition-colors"
+          >
+            Masuk
+          </NuxtLink>
           <button
             type="button"
-            class="min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors"
+            class="min-h-[44px] px-4 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors shrink-0"
             @click="openCreateJobModal"
           >
-            <Plus class="w-4 h-4 shrink-0" />
+            <Plus class="w-4 h-4 shrink-0" stroke-width="2" />
             <span>Tawarkan Kerja</span>
+          </button>
+        </div>
+
+        <!-- Kanan Mobile (< 768px): Lokasi Ringkas & Ikon + -->
+        <div class="flex md:hidden items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs font-normal text-[#6B7280] hover:bg-[#F8F8F6] truncate max-w-[160px]"
+            @click="isQuickSwitchOpen = true"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0F5C54] shrink-0" />
+            <span class="truncate">{{ currentUser.areaLabel }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="min-w-[44px] min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
+            aria-label="Tawarkan Kerja"
+            @click="openCreateJobModal"
+          >
+            <Plus class="w-5 h-5" stroke-width="2" />
           </button>
         </div>
       </div>
     </header>
+
+    <!-- Indikator Offline PWA -->
+    <div
+      v-if="isOffline && !isStandaloneRoute"
+      role="status"
+      aria-live="polite"
+      class="bg-[#111827] text-white text-xs py-2 px-4 text-center print:hidden"
+    >
+      Koneksi terputus — Anda sedang dalam mode offline. Kartu Kesepakatan Digital aktif tetap dapat dibaca.
+    </div>
 
     <!-- Notifikasi Ringkas Jika Ada -->
     <div
@@ -200,18 +257,22 @@ function selectAreaQuickly(preset: AreaPreset) {
     <nav
       v-if="!isStandaloneRoute"
       aria-label="Navigasi Mobile"
-      class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-200 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+      class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E5E7EB] px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] print:hidden"
     >
       <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
         <NuxtLink
           to="/"
-          class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
+          class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
           :class="
             isRouteActive('/')
-              ? 'text-[#0F5C54] bg-[#F0F7F6] font-semibold'
+              ? 'text-[#0F5C54] font-semibold'
               : 'text-[#6B7280] font-medium'
           "
         >
+          <span
+            v-if="isRouteActive('/')"
+            class="w-4 h-0.5 rounded-full bg-[#0F5C54] mb-0.5"
+          />
           <Home class="w-5 h-5" :stroke-width="isRouteActive('/') ? 2 : 1.75" />
           <span class="text-[11px]">Beranda</span>
         </NuxtLink>
