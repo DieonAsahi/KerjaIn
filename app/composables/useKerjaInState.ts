@@ -25,7 +25,7 @@ export type DayName =
   | 'Sabtu'
   | 'Minggu'
 
-export type RadiusOption = 1 | 3 | 5 | 10
+export type RadiusOption = 1 | 2 | 3 | 5 | 10
 export type UserMode = 'pekerja' | 'pemberi_kerja'
 export type KtpStatus = 'unverified' | 'pending' | 'verified'
 export type AccountStatus = 'active' | 'suspended'
@@ -1702,6 +1702,18 @@ export function useKerjaInState() {
       availableDays: payload.everyDay ? [...DAY_NAMES] : [...payload.availableDays],
       workRadiusKm: payload.workRadiusKm,
       hasSavedPreferences: true,
+    }
+
+    selectedCategoryFilter.value =
+      !payload.isAllAround && payload.skills.length === 1 ? payload.skills[0]! : 'Semua'
+    includeOutsideRadius.value = false
+
+    if (import.meta.client) {
+      try {
+        localStorage.setItem('kerjain_guide_seen', 'true')
+      } catch {
+        // Abaikan jika localStorage dibatasi
+      }
     }
 
     if (import.meta.client) {

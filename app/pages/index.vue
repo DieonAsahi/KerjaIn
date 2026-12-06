@@ -23,6 +23,10 @@ import {
 
 const router = useRouter()
 
+definePageMeta({
+  middleware: 'auth',
+})
+
 const {
   currentUser,
   filteredJobs,

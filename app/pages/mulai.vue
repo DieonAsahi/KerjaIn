@@ -26,8 +26,19 @@ const steps = [
 const activeStep = computed(() => steps[currentStep.value]!)
 const isLastStep = computed(() => currentStep.value === steps.length - 1)
 
+function markGuideSeen() {
+  if (import.meta.client) {
+    try {
+      localStorage.setItem('kerjain_guide_seen', 'true')
+    } catch {
+      // Abaikan jika localStorage dibatasi
+    }
+  }
+}
+
 function handleNext() {
   if (isLastStep.value) {
+    markGuideSeen()
     router.push('/login')
     return
   }
@@ -35,6 +46,7 @@ function handleNext() {
 }
 
 function handleSkip() {
+  markGuideSeen()
   router.push('/login')
 }
 </script>
