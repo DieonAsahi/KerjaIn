@@ -45,6 +45,16 @@ onMounted(() => {
   syncOnlineStatus()
   window.addEventListener('online', syncOnlineStatus)
   window.addEventListener('offline', syncOnlineStatus)
+
+  if (!isStandaloneRoute.value) {
+    try {
+      if (localStorage.getItem('kerjain_guide_seen') !== 'true') {
+        navigateTo('/mulai', { replace: true })
+      }
+    } catch {
+      // Abaikan jika localStorage dibatasi
+    }
+  }
 })
 
 onBeforeUnmount(() => {

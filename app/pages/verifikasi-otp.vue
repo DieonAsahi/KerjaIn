@@ -17,6 +17,12 @@ const formattedTimer = computed(() => {
   return `00:${s}`
 })
 
+function markGuideSeen() {
+  if (import.meta.client) {
+    localStorage.setItem('kerjain_guide_seen', 'true')
+  }
+}
+
 function startTimer() {
   if (timerId !== null) {
     window.clearInterval(timerId)
@@ -185,6 +191,7 @@ function handleResend() {
         <div class="pt-2 text-center">
           <NuxtLink
             to="/"
+            @click="markGuideSeen"
             class="inline-flex items-center justify-center min-h-[44px] px-3 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
           >
             Masuk ke Beranda (Mode Pratinjau)

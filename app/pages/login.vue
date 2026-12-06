@@ -9,11 +9,19 @@ const password = ref('')
 const showPassword = ref(false)
 
 function handleLogin() {
+  markGuideSeen()
   router.push('/')
 }
 
 function handleGoogleLogin() {
+  markGuideSeen()
   router.push('/')
+}
+
+function markGuideSeen() {
+  if (import.meta.client) {
+    localStorage.setItem('kerjain_guide_seen', 'true')
+  }
 }
 </script>
 
@@ -167,6 +175,7 @@ function handleGoogleLogin() {
           </NuxtLink>
           <NuxtLink
             to="/"
+            @click="markGuideSeen"
             class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#0F5C54] hover:underline transition-colors"
           >
             Masuk Tanpa Login (Pratinjau)

@@ -18,6 +18,8 @@ node_modules
 # Supabase local & temp
 supabase/.branches
 supabase/.temp
+supabase/*.sql
+supabase/**/*.sql
 
 # Logs & OS files
 logs

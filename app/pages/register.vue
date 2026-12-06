@@ -15,6 +15,12 @@ const showConfirmPassword = ref(false)
 function handleRegister() {
   router.push('/verifikasi-otp')
 }
+
+function markGuideSeen() {
+  if (import.meta.client) {
+    localStorage.setItem('kerjain_guide_seen', 'true')
+  }
+}
 </script>
 
 <template>
@@ -184,6 +190,7 @@ function handleRegister() {
         <div class="text-center pt-1 border-t border-[#E5E7EB]">
           <NuxtLink
             to="/"
+            @click="markGuideSeen"
             class="inline-flex items-center justify-center min-h-[44px] px-3 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
           >
             Masuk ke Beranda (Mode Pratinjau)
