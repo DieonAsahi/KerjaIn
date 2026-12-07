@@ -1711,6 +1711,7 @@ export function useKerjaInState() {
     if (import.meta.client) {
       try {
         localStorage.setItem('kerjain_guide_seen', 'true')
+        localStorage.setItem('kerjain_onboarding_done', 'true')
       } catch {
         // Abaikan jika localStorage dibatasi
       }

@@ -8,14 +8,19 @@ const identifier = ref('')
 const password = ref('')
 const showPassword = ref(false)
 
-function handleLogin() {
+function resolvePostLoginRoute() {
   markGuideSeen()
-  router.push('/')
+  const isOnboardingDone =
+    import.meta.client && localStorage.getItem('kerjain_onboarding_done') === 'true'
+  router.push(isOnboardingDone ? '/' : '/onboarding-profil')
+}
+
+function handleLogin() {
+  resolvePostLoginRoute()
 }
 
 function handleGoogleLogin() {
-  markGuideSeen()
-  router.push('/')
+  resolvePostLoginRoute()
 }
 
 function markGuideSeen() {
