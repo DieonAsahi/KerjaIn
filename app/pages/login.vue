@@ -12,7 +12,7 @@ function resolvePostLoginRoute() {
   markGuideSeen()
   const isOnboardingDone =
     import.meta.client && localStorage.getItem('kerjain_onboarding_done') === 'true'
-  router.push(isOnboardingDone ? '/' : '/onboarding-profil')
+  router.push(isOnboardingDone ? '/beranda' : '/onboarding-profil')
 }
 
 function handleLogin() {
@@ -179,7 +179,7 @@ function markGuideSeen() {
             Lihat Panduan Awal
           </NuxtLink>
           <NuxtLink
-            to="/"
+            to="/beranda"
             @click="markGuideSeen"
             class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#0F5C54] hover:underline transition-colors"
           >

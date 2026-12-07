@@ -105,7 +105,7 @@ function handleSubmit() {
     availableDays: [...DAY_NAMES],
     workRadiusKm: workRadiusKm.value,
   })
-  router.push('/')
+  router.push('/beranda')
 }
 </script>
 

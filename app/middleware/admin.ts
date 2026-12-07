@@ -10,7 +10,7 @@ export default defineNuxtRouteMiddleware(() => {
         return navigateTo('/login')
       }
       if (!currentUser.value.isAdmin) {
-        return navigateTo('/')
+        return navigateTo('/beranda')
       }
     }
   }

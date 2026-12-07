@@ -705,7 +705,7 @@ function submitReport() {
           Belum ada aktivitas pada kategori ini.
         </p>
         <NuxtLink
-          to="/"
+          to="/beranda"
           class="inline-flex min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium items-center"
         >
           Cari Lowongan Terdekat

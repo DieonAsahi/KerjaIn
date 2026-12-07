@@ -28,7 +28,7 @@ const {
 
 const isStandaloneRoute = computed(
   () =>
-    ['/login', '/register', '/onboarding-profil', '/mulai', '/verifikasi-otp'].includes(route.path) ||
+    ['/', '/login', '/register', '/onboarding-profil', '/mulai', '/verifikasi-otp'].includes(route.path) ||
     route.path.startsWith('/paspor'),
 )
 
@@ -79,7 +79,7 @@ function selectAreaQuickly(preset: AreaPreset) {
 
 <template>
   <div class="min-h-screen bg-[#F8F8F6] text-[#111827] flex flex-col font-sans overflow-x-hidden">
-    <SplashScreen v-if="!route.path.startsWith('/paspor')" />
+    <SplashScreen v-if="!route.path.startsWith('/paspor') && route.path !== '/'" />
 
     <!-- Top Navigation Bar Web & Mobile -->
     <header
@@ -90,7 +90,7 @@ function selectAreaQuickly(preset: AreaPreset) {
         <!-- Kiri: Logo KerjaIn & Lokasi (Desktop) -->
         <div class="flex items-center gap-2.5 min-w-0">
           <NuxtLink
-            to="/"
+            to="/beranda"
             class="flex items-center gap-2 shrink-0 min-h-[44px]"
             aria-label="Beranda KerjaIn"
           >
@@ -118,10 +118,10 @@ function selectAreaQuickly(preset: AreaPreset) {
           class="hidden md:flex items-center gap-2 h-full"
         >
           <NuxtLink
-            to="/"
+            to="/beranda"
             class="h-full px-3 text-sm transition-colors inline-flex items-center border-b-2"
             :class="
-              isRouteActive('/')
+              isRouteActive('/beranda')
                 ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
@@ -271,19 +271,19 @@ function selectAreaQuickly(preset: AreaPreset) {
     >
       <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
         <NuxtLink
-          to="/"
+          to="/beranda"
           class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
           :class="
-            isRouteActive('/')
+            isRouteActive('/beranda')
               ? 'text-[#0F5C54] font-semibold'
               : 'text-[#6B7280] font-medium'
           "
         >
           <span
-            v-if="isRouteActive('/')"
+            v-if="isRouteActive('/beranda')"
             class="w-4 h-0.5 rounded-full bg-[#0F5C54] mb-0.5"
           />
-          <Home class="w-5 h-5" :stroke-width="isRouteActive('/') ? 2 : 1.75" />
+          <Home class="w-5 h-5" :stroke-width="isRouteActive('/beranda') ? 2 : 1.75" />
           <span class="text-[11px]">Beranda</span>
         </NuxtLink>
 

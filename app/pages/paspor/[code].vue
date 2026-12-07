@@ -27,7 +27,7 @@ const maxAppreciationCount = computed(() => {
     <header class="bg-white border-b border-[#E5E7EB]">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <NuxtLink
-          to="/"
+          to="/beranda"
           class="inline-flex items-center gap-2 min-h-[44px]"
         >
           <div class="w-8 h-8 rounded-lg bg-[#0F5C54] flex items-center justify-center shrink-0">
@@ -238,7 +238,7 @@ const maxAppreciationCount = computed(() => {
           Kode Paspor Kerja "{{ codeParam }}" tidak terdaftar atau sudah tidak aktif.
         </p>
         <NuxtLink
-          to="/"
+          to="/beranda"
           class="inline-flex min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-xs sm:text-sm font-medium items-center justify-center transition-colors"
         >
           Kembali ke Beranda

@@ -84,7 +84,7 @@ function handleChat() {
     <!-- Navigasi Kembali -->
     <div class="flex items-center justify-between gap-2">
       <NuxtLink
-        to="/"
+        to="/beranda"
         class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
       >
         <ArrowLeft class="w-4 h-4" />
@@ -384,7 +384,7 @@ function handleChat() {
         Tautan lowongan tidak valid, sudah ditutup, atau waktu kerjanya telah berakhir.
       </p>
       <NuxtLink
-        to="/"
+        to="/beranda"
         class="inline-flex min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium items-center"
       >
         Lihat Lowongan Aktif Lainnya

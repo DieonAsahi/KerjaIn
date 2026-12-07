@@ -190,7 +190,7 @@ function handleResend() {
 
         <div class="pt-2 text-center">
           <NuxtLink
-            to="/"
+            to="/beranda"
             @click="markGuideSeen"
             class="inline-flex items-center justify-center min-h-[44px] px-3 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
           >
