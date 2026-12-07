@@ -2,7 +2,7 @@
 export const ENFORCE_AUTH_FOR_PRODUCTION = false
 
 const GUIDE_EXEMPT_PATHS = [
-  '/mulai',
+  '/welcome',
   '/login',
   '/register',
   '/verifikasi-otp',
@@ -20,7 +20,7 @@ export default defineNuxtRouteMiddleware((to) => {
     try {
       const guideSeen = localStorage.getItem('kerjain_guide_seen') === 'true'
       if (!guideSeen && !isExemptRoute) {
-        return navigateTo('/mulai')
+        return navigateTo('/welcome')
       }
     } catch {
       // Abaikan jika akses localStorage dibatasi

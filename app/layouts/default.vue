@@ -28,7 +28,7 @@ const {
 
 const isStandaloneRoute = computed(
   () =>
-    ['/', '/login', '/register', '/onboarding-profil', '/mulai', '/verifikasi-otp'].includes(route.path) ||
+    ['/', '/login', '/register', '/onboarding-profil', '/welcome', '/verifikasi-otp'].includes(route.path) ||
     route.path.startsWith('/paspor'),
 )
 
@@ -49,7 +49,7 @@ onMounted(() => {
   if (!isStandaloneRoute.value) {
     try {
       if (localStorage.getItem('kerjain_guide_seen') !== 'true') {
-        navigateTo('/mulai', { replace: true })
+        navigateTo('/welcome', { replace: true })
       }
     } catch {
       // Abaikan jika localStorage dibatasi

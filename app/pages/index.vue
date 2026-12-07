@@ -23,7 +23,7 @@ onMounted(() => {
     }
 
     if (!guideSeen) {
-      navigateTo('/mulai', { replace: true })
+      navigateTo('/welcome', { replace: true })
     } else if (!onboardingDone) {
       navigateTo('/login', { replace: true })
     } else {

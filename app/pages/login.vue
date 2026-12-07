@@ -173,7 +173,7 @@ function markGuideSeen() {
 
         <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 border-t border-[#E5E7EB]">
           <NuxtLink
-            to="/mulai"
+            to="/welcome"
             class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
           >
             Lihat Panduan Awal
