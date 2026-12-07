@@ -1,25 +1,25 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Award, MapPin, ShieldCheck } from 'lucide-vue-next'
+import { MapPin } from 'lucide-vue-next'
 
 const router = useRouter()
 const currentStep = ref(0)
 
 const steps = [
   {
-    icon: MapPin,
+    code: '01',
     title: 'Cari Kerja Terdekat, Upah Transparan',
     description:
       'Temukan pekerjaan harian di sekitar kelurahan Anda dengan filter radius 1–10 km. Nominal upah harian maupun per jam tampil jelas di awal tanpa potongan komisi.',
   },
   {
-    icon: ShieldCheck,
+    code: '02',
     title: 'Aman dengan PIN Kehadiran 4-Digit',
     description:
       'Setiap kesepakatan dilindungi Kartu Kesepakatan Digital. Alamat presisi hanya terbuka setelah deal terkunci, dan kehadiran diverifikasi langsung dengan 4 digit PIN di lokasi.',
   },
   {
-    icon: Award,
+    code: '03',
     title: 'Bangun Paspor Kerja Digital',
     description:
       'Kumpulkan rating warga, foto hasil kerja, serta rekap penghasilan tunai bulanan yang tersimpan rapi sebagai bukti reputasi kerja pengganti CV.',
@@ -55,66 +55,104 @@ function handleSkip() {
 </script>
 
 <template>
-  <div class="min-h-[100dvh] w-full bg-[#F8F8F6] flex items-center justify-center p-4 sm:p-6">
-    <section
-      aria-label="Panduan Awal KerjaIn"
-      class="w-full max-w-md bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm"
-    >
-      <!-- 1. Baris Header -->
-      <div class="flex items-center justify-between gap-4">
-        <div class="inline-flex items-center gap-2 shrink-0">
-          <span class="w-8 h-8 rounded-lg bg-[#0F5C54] text-white inline-flex items-center justify-center shrink-0">
-            <MapPin class="w-4 h-4" />
-          </span>
-          <span class="text-base font-semibold tracking-tight text-[#111827]">KerjaIn</span>
-        </div>
-        <span class="text-xs font-medium text-[#6B7280] tabular-nums shrink-0">
-          Langkah {{ currentStep + 1 }} dari {{ steps.length }}
+  <div class="min-h-[100dvh] w-full bg-white grid lg:grid-cols-12">
+    <!-- Kolom Kiri (Desktop): Panel Gelap Industrial Craft -->
+    <aside class="hidden lg:flex lg:col-span-5 bg-[#18181B] text-white flex-col justify-between p-10 xl:p-12 border-r border-[#27272A]">
+      <div class="inline-flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-lg bg-[#D95D24] text-white inline-flex items-center justify-center shrink-0">
+          <MapPin class="w-5 h-5" />
         </span>
+        <span class="text-lg font-semibold tracking-tight text-white">KerjaIn</span>
       </div>
 
-      <!-- 2. Progress Bar 3 Langkah -->
-      <div class="grid grid-cols-3 gap-2" role="progressbar" :aria-valuenow="currentStep + 1" aria-valuemin="1" :aria-valuemax="steps.length">
-        <span
-          v-for="(_, index) in steps"
-          :key="index"
-          class="h-1.5 rounded-full transition-colors duration-200"
-          :class="index <= currentStep ? 'bg-[#0F5C54]' : 'bg-[#E5E7EB]'"
-        />
-      </div>
+      <div class="space-y-6">
+        <h2 class="text-2xl font-semibold tracking-tight leading-snug text-white">
+          Kerja harian di sekitar rumah, upah jelas sebelum berangkat.
+        </h2>
 
-      <!-- 3. Area Ilustrasi & Konten -->
-      <div class="flex flex-col items-start gap-4 py-2">
-        <div class="w-14 h-14 rounded-2xl bg-[#0F5C54]/10 text-[#0F5C54] flex items-center justify-center shrink-0">
-          <component :is="activeStep.icon" class="w-7 h-7" />
-        </div>
-        <div class="space-y-2">
-          <h1 class="text-lg sm:text-xl font-semibold text-[#111827] leading-snug tracking-tight">
-            {{ activeStep.title }}
-          </h1>
-          <p class="text-sm text-[#6B7280] leading-relaxed">
-            {{ activeStep.description }}
+        <!-- Blok Tiket Informasi Nyata -->
+        <div class="rounded-lg border border-[#27272A] bg-[#27272A]/50 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[#A1A1AA]">
+            <span>CONTOH LOWONGAN TERDEKAT</span>
+            <span class="text-[#D95D24] font-medium">TANPA POTONGAN</span>
+          </div>
+          <p class="text-sm font-semibold text-white">
+            Bantu Angkat &amp; Tata Barang Toko
+          </p>
+          <p class="text-xs text-[#D4D4D8] tabular-nums">
+            Rp 150.000/hari · Radius 2 km · Bayar Tunai / QRIS
           </p>
         </div>
       </div>
 
-      <!-- 4. Baris Tombol Aksi -->
-      <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#E5E7EB]">
+      <p class="text-xs text-[#A1A1AA]">
+        Verifikasi kehadiran 4-digit PIN &amp; Paspor Kerja Digital.
+      </p>
+    </aside>
+
+    <!-- Kolom Kanan (Desktop) / Full-Bleed (Mobile) -->
+    <main class="lg:col-span-7 bg-white min-h-[100dvh] flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+      <!-- Header Atas -->
+      <div class="w-full max-w-lg mx-auto lg:mx-0 space-y-5">
+        <div class="flex items-center justify-between gap-4">
+          <div class="inline-flex items-center gap-2 shrink-0 lg:hidden">
+            <span class="w-8 h-8 rounded-lg bg-[#D95D24] text-white inline-flex items-center justify-center shrink-0">
+              <MapPin class="w-4 h-4" />
+            </span>
+            <span class="text-base font-semibold tracking-tight text-[#18181B]">KerjaIn</span>
+          </div>
+          <span class="text-xs font-medium text-[#52525B] tabular-nums shrink-0">
+            Langkah {{ currentStep + 1 }} dari {{ steps.length }}
+          </span>
+        </div>
+
+        <!-- Progress Bar Tipis Lurus -->
+        <div
+          class="grid grid-cols-3 gap-2"
+          role="progressbar"
+          :aria-valuenow="currentStep + 1"
+          aria-valuemin="1"
+          :aria-valuemax="steps.length"
+        >
+          <span
+            v-for="(_, index) in steps"
+            :key="index"
+            class="h-1 rounded-none transition-colors duration-200"
+            :class="index <= currentStep ? 'bg-[#D95D24]' : 'bg-[#E4E4E7]'"
+          />
+        </div>
+      </div>
+
+      <!-- Konten Editorial -->
+      <div class="w-full max-w-lg mx-auto lg:mx-0 py-8 space-y-4">
+        <div class="text-sm font-semibold text-[#D95D24] tabular-nums tracking-wider">
+          {{ activeStep.code }} / 0{{ steps.length }}
+        </div>
+        <h1 class="text-lg sm:text-xl font-semibold text-[#18181B] leading-snug tracking-tight">
+          {{ activeStep.title }}
+        </h1>
+        <p class="text-sm text-[#52525B] leading-relaxed">
+          {{ activeStep.description }}
+        </p>
+      </div>
+
+      <!-- Baris Tombol Aksi -->
+      <div class="w-full max-w-lg mx-auto lg:mx-0 flex items-center justify-between gap-3 pt-4 border-t border-[#E4E4E7]">
         <button
           type="button"
           @click="handleSkip"
-          class="px-4 min-h-[44px] whitespace-nowrap shrink-0 text-sm font-medium text-[#6B7280] hover:text-[#111827] rounded-xl transition-colors"
+          class="px-4 min-h-[44px] whitespace-nowrap shrink-0 text-sm font-medium text-[#52525B] hover:text-[#18181B] rounded-lg transition-colors"
         >
           Lewati
         </button>
         <button
           type="button"
           @click="handleNext"
-          class="flex-1 sm:flex-none sm:min-w-[140px] px-5 min-h-[44px] whitespace-nowrap shrink-0 bg-[#0F5C54] hover:bg-[#0c4a43] text-white text-sm font-semibold rounded-xl flex items-center justify-center transition-colors"
+          class="flex-1 sm:flex-none sm:min-w-[150px] px-5 min-h-[44px] whitespace-nowrap shrink-0 bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-semibold rounded-lg flex items-center justify-center transition-colors"
         >
           {{ isLastStep ? 'Mulai Sekarang' : 'Lanjut' }}
         </button>
       </div>
-    </section>
+    </main>
   </div>
 </template>

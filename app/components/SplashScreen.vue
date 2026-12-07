@@ -47,13 +47,13 @@ onBeforeUnmount(() => {
 <template>
   <div
     v-if="isVisible"
-    class="fixed inset-0 z-[100] bg-[#0F5C54] flex flex-col items-center justify-center px-6 transition-opacity duration-500"
+    class="fixed inset-0 z-[100] bg-[#18181B] flex flex-col items-center justify-center px-6 transition-opacity duration-500"
     :class="isFading ? 'opacity-0 pointer-events-none' : 'opacity-100'"
     aria-hidden="true"
   >
     <div class="flex flex-col items-center text-center space-y-3">
       <div class="flex flex-col items-center space-y-3 animate-splash-logo">
-        <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
+        <div class="w-14 h-14 rounded-xl bg-[#D95D24] flex items-center justify-center">
           <MapPin class="w-7 h-7 text-white" stroke-width="2" />
         </div>
         <div class="text-xl font-semibold tracking-tight text-white">
@@ -65,8 +65,8 @@ onBeforeUnmount(() => {
         Kerja Harian Terdekat, Upah Jelas
       </p>
 
-      <div class="w-36 h-0.5 rounded-full bg-white/20 overflow-hidden mt-2">
-        <div class="h-full bg-white animate-splash-bar" />
+      <div class="w-36 h-1 rounded-none bg-white/15 overflow-hidden mt-2">
+        <div class="h-full bg-[#D95D24] animate-splash-bar" />
       </div>
     </div>
   </div>

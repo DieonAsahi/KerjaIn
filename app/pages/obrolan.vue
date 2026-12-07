@@ -57,19 +57,19 @@ function handleSend() {
           v-for="room in chats"
           :key="room.id"
           type="button"
-          class="w-full min-h-[56px] rounded-xl border p-3.5 text-left flex items-center justify-between gap-3 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
+          class="w-full min-h-[56px] rounded-xl border p-3.5 text-left flex items-center justify-between gap-3 transition-all duration-200 hover:border-[#18181B]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
           :class="
             activeRoom?.id === room.id
-              ? 'bg-[#F0F7F6] border-[#0F5C54]'
+              ? 'bg-[#F0F7F6] border-[#18181B]'
               : room.isOfficialAdmin
-                ? 'bg-white border-[#0F5C54] hover:bg-[#F8F8F6]'
-                : 'bg-white border-[#E5E7EB] hover:bg-[#F8F8F6]'
+                ? 'bg-white border-[#18181B] hover:bg-[#F5F4F0]'
+                : 'bg-white border-[#E4E4E7] hover:bg-[#F5F4F0]'
           "
           @click="selectRoom(room.id)"
         >
           <div class="flex items-center gap-3 min-w-0">
             <div
-              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 font-semibold text-sm bg-[#0F5C54] text-white"
+              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 font-semibold text-sm bg-[#18181B] text-white"
             >
               <ShieldAlert v-if="room.isOfficialAdmin" class="w-5 h-5" />
               <span v-else>{{ room.counterpartName.charAt(0) }}</span>
@@ -82,13 +82,13 @@ function handleSend() {
                 </span>
                 <span
                   v-if="room.isOfficialAdmin"
-                  class="px-2 py-0.5 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[#0F5C54] text-[10px] font-medium shrink-0"
+                  class="px-2 py-0.5 rounded-md bg-[#F5F4F0] border border-[#E4E4E7] text-[#18181B] text-[10px] font-medium shrink-0"
                 >
                   Resmi
                 </span>
                 <ShieldCheck
                   v-else-if="room.counterpartKtpVerified"
-                  class="w-3.5 h-3.5 text-[#0F5C54] shrink-0"
+                  class="w-3.5 h-3.5 text-[#18181B] shrink-0"
                 />
               </div>
               <p class="text-xs font-normal text-[#6B7280] truncate mt-0.5">
@@ -99,7 +99,7 @@ function handleSend() {
 
           <span
             v-if="room.unreadCount > 0"
-            class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#0F5C54] text-white text-[11px] font-medium flex items-center justify-center shrink-0"
+            class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#18181B] text-white text-[11px] font-medium flex items-center justify-center shrink-0"
           >
             {{ room.unreadCount }}
           </span>
@@ -109,9 +109,9 @@ function handleSend() {
       <!-- Jendela Percakapan Aktif -->
       <section
         v-if="activeRoom"
-        class="md:col-span-8 rounded-xl bg-white border border-[#E5E7EB] overflow-hidden flex flex-col"
+        class="md:col-span-8 rounded-xl bg-white border border-[#E4E4E7] overflow-hidden flex flex-col"
       >
-        <div class="px-4 py-3 border-b border-[#E5E7EB] bg-white flex items-center justify-between gap-2">
+        <div class="px-4 py-3 border-b border-[#E4E4E7] bg-white flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-sm font-semibold text-[#111827] truncate">
               {{ activeRoom.counterpartName }}
@@ -120,11 +120,11 @@ function handleSend() {
               {{ activeRoom.jobTitle }}
             </div>
           </div>
-          <MessageCircle class="w-4 h-4 text-[#0F5C54] shrink-0" />
+          <MessageCircle class="w-4 h-4 text-[#18181B] shrink-0" />
         </div>
 
         <!-- Daftar Pesan -->
-        <div class="p-4 space-y-3 min-h-[320px] max-h-[440px] overflow-y-auto bg-[#F8F8F6]">
+        <div class="p-4 space-y-3 min-h-[320px] max-h-[440px] overflow-y-auto bg-[#F5F4F0]">
           <div
             v-for="msg in activeRoom.messages"
             :key="msg.id"
@@ -154,8 +154,8 @@ function handleSend() {
               class="max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"
               :class="
                 msg.isMe
-                  ? 'bg-[#0F5C54] text-white'
-                  : 'bg-white border border-[#E5E7EB] text-[#111827]'
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-white border border-[#E4E4E7] text-[#111827]'
               "
             >
               <p class="font-normal">{{ msg.text }}</p>
@@ -171,7 +171,7 @@ function handleSend() {
 
         <!-- Input Kirim Pesan -->
         <form
-          class="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3 border-t border-[#E5E7EB] bg-white flex items-center gap-2.5"
+          class="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3 border-t border-[#E4E4E7] bg-white flex items-center gap-2.5"
           @submit.prevent="handleSend"
         >
           <input
@@ -179,11 +179,11 @@ function handleSend() {
             type="text"
             aria-label="Tulis pesan singkat"
             placeholder="Tulis pesan singkat..."
-            class="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+            class="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
           >
           <button
             type="submit"
-            class="min-w-[44px] min-h-[44px] px-4 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
+            class="min-w-[44px] min-h-[44px] px-4 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
             aria-label="Kirim pesan"
           >
             <Send class="w-4 h-4" />

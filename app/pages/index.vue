@@ -41,9 +41,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-[100dvh] w-full bg-[#0F5C54] flex flex-col items-center justify-center px-6 text-center select-none">
+  <div class="min-h-[100dvh] w-full bg-[#18181B] flex flex-col items-center justify-center px-6 text-center select-none">
     <div class="flex flex-col items-center gap-4">
-      <div class="w-16 h-16 rounded-2xl bg-white text-[#0F5C54] flex items-center justify-center shadow-sm">
+      <div class="w-16 h-16 rounded-xl bg-[#D95D24] text-white flex items-center justify-center">
         <MapPin class="w-8 h-8" />
       </div>
       <div class="space-y-1.5">
@@ -54,8 +54,8 @@ onBeforeUnmount(() => {
           Kerja Harian Terdekat, Upah Jelas
         </p>
       </div>
-      <div class="w-40 h-1 rounded-full bg-white/25 overflow-hidden mt-2">
-        <div class="h-full w-full bg-white/90 animate-pulse rounded-full" />
+      <div class="w-40 h-1 rounded-none bg-white/15 overflow-hidden mt-2">
+        <div class="h-full w-full bg-[#D95D24] animate-pulse" />
       </div>
     </div>
   </div>

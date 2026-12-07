@@ -120,10 +120,10 @@ function handleLogout() {
       <aside class="lg:col-span-4 lg:sticky lg:top-24">
         <section
           aria-labelledby="paspor-kerja-title"
-          class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden"
+          class="rounded-xl bg-white border border-[#E4E4E7] overflow-hidden"
         >
           <!-- Header Solid Deep Teal Paspor Kerja -->
-          <div class="bg-[#0F5C54] text-white p-5 space-y-3.5">
+          <div class="bg-[#18181B] text-white p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-medium tracking-wider uppercase text-white/80">
                 PASPOR KERJA DIGITAL
@@ -160,8 +160,8 @@ function handleLogout() {
                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border"
                 :class="
                   currentUser.ktpStatus === 'verified'
-                    ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
-                    : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
+                    ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
+                    : 'bg-[#F5F4F0] border-[#E4E4E7] text-[#6B7280]'
                 "
               >
                 <ShieldCheck
@@ -182,8 +182,8 @@ function handleLogout() {
 
             <!-- 3 Metrik Kepercayaan Utama -->
             <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-2.5 text-center">
-                <div class="text-base font-semibold text-[#0F5C54] tabular-nums">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-2.5 text-center">
+                <div class="text-base font-semibold text-[#18181B] tabular-nums">
                   {{ currentUser.totalCompletedJobs }}
                 </div>
                 <div class="text-[11px] font-normal text-[#6B7280] mt-0.5 leading-tight">
@@ -191,7 +191,7 @@ function handleLogout() {
                 </div>
               </div>
 
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-2.5 text-center">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-2.5 text-center">
                 <div class="text-base font-semibold text-[#111827] tabular-nums">
                   {{ checkInRate }}%
                 </div>
@@ -200,9 +200,9 @@ function handleLogout() {
                 </div>
               </div>
 
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-2.5 text-center">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-2.5 text-center">
                 <div class="text-base font-semibold text-[#111827] inline-flex items-center justify-center gap-1 tabular-nums">
-                  <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54] shrink-0" />
+                  <Star class="w-3.5 h-3.5 fill-[#18181B] text-[#18181B] shrink-0" />
                   <span>{{ currentUser.avgRating }}</span>
                 </div>
                 <div class="text-[11px] font-normal text-[#6B7280] mt-0.5 leading-tight">
@@ -212,12 +212,12 @@ function handleLogout() {
             </div>
 
             <!-- Ringkasan Keahlian & Jadwal Aktif -->
-            <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3 space-y-1.5 text-xs">
+            <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3 space-y-1.5 text-xs">
               <div class="font-medium text-[#111827] truncate">
                 Keahlian: <span class="font-normal text-[#6B7280]">{{ activeSkillsSummary }}</span>
               </div>
               <div class="flex items-center gap-1.5 text-[#6B7280]">
-                <Clock class="w-3.5 h-3.5 text-[#0F5C54] shrink-0" />
+                <Clock class="w-3.5 h-3.5 text-[#18181B] shrink-0" />
                 <span>{{ activeDaysSummary }} • Radius {{ workerPrefs.workRadiusKm }} km</span>
               </div>
             </div>
@@ -225,7 +225,7 @@ function handleLogout() {
             <!-- Apresiasi Warga Terverifikasi (Bar Visual Tipis) -->
             <div class="space-y-2.5">
               <div class="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                <Award class="w-4 h-4 text-[#0F5C54] shrink-0" />
+                <Award class="w-4 h-4 text-[#18181B] shrink-0" />
                 <span>Apresiasi Warga Terverifikasi</span>
               </div>
               <div class="space-y-2.5">
@@ -236,11 +236,11 @@ function handleLogout() {
                 >
                   <div class="flex items-center justify-between gap-2 text-xs">
                     <span class="font-medium text-[#111827]">{{ tag.label }}</span>
-                    <span class="font-semibold text-[#0F5C54] tabular-nums">{{ tag.count }}x</span>
+                    <span class="font-semibold text-[#18181B] tabular-nums">{{ tag.count }}x</span>
                   </div>
-                  <div class="h-1.5 w-full rounded-full bg-[#E5E7EB] overflow-hidden">
+                  <div class="h-1.5 w-full rounded-full bg-[#E4E4E7] overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-[#0F5C54] transition-all duration-300"
+                      class="h-full rounded-full bg-[#18181B] transition-all duration-300"
                       :style="{ width: `${Math.max(12, Math.round((tag.count / maxAppreciationCount) * 100))}%` }"
                     />
                   </div>
@@ -252,7 +252,7 @@ function handleLogout() {
             <div class="space-y-1.5">
               <button
                 type="button"
-                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
                 @click="handleSharePassport"
               >
                 <Share2 class="w-4 h-4 shrink-0" />
@@ -261,7 +261,7 @@ function handleLogout() {
 
               <NuxtLink
                 :to="`/paspor/${workerCode}`"
-                class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium text-[#0F5C54] hover:bg-[#F0F7F6] flex items-center justify-center transition-colors"
+                class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium text-[#18181B] hover:bg-[#F0F7F6] flex items-center justify-center transition-colors"
               >
                 Pratinjau Paspor Publik
               </NuxtLink>
@@ -276,7 +276,7 @@ function handleLogout() {
         <div
           role="tablist"
           aria-label="Menu Paspor Kerja dan Pengaturan"
-          class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F8F8F6] border border-[#E5E7EB]"
+          class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F5F4F0] border border-[#E4E4E7]"
         >
           <button
             type="button"
@@ -285,7 +285,7 @@ function handleLogout() {
             class="min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm transition-colors"
             :class="
               activeTab === 'riwayat'
-                ? 'bg-white border border-[#E5E7EB] text-[#111827] font-semibold'
+                ? 'bg-white border border-[#E4E4E7] text-[#111827] font-semibold'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium'
             "
             @click="activeTab = 'riwayat'"
@@ -300,7 +300,7 @@ function handleLogout() {
             class="min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm transition-colors"
             :class="
               activeTab === 'pengaturan'
-                ? 'bg-white border border-[#E5E7EB] text-[#111827] font-semibold'
+                ? 'bg-white border border-[#E4E4E7] text-[#111827] font-semibold'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium'
             "
             @click="activeTab = 'pengaturan'"
@@ -317,10 +317,10 @@ function handleLogout() {
           class="space-y-4"
         >
           <!-- Rekap Penghasilan & Kuitansi (Slip Gaji Informal) -->
-          <div class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+          <div class="rounded-xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div class="text-xs font-semibold text-[#0F5C54] inline-flex items-center gap-1.5">
+                <div class="text-xs font-semibold text-[#18181B] inline-flex items-center gap-1.5">
                   <Receipt class="w-4 h-4 shrink-0" />
                   <span>Rekap Penghasilan & Kuitansi (Slip Gaji Informal)</span>
                 </div>
@@ -331,25 +331,25 @@ function handleLogout() {
 
               <button
                 type="button"
-                class="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-xs font-medium text-[#111827] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                class="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-xs font-medium text-[#111827] inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 @click="isSlipModalOpen = true"
               >
-                <Printer class="w-4 h-4 text-[#0F5C54]" />
+                <Printer class="w-4 h-4 text-[#18181B]" />
                 <span>Cetak / Simpan Rekap</span>
               </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5">
                 <div class="text-[11px] font-normal text-[#6B7280]">
                   Total Penghasilan Terverifikasi (Bulan Ini)
                 </div>
-                <div class="text-lg font-semibold text-[#0F5C54] mt-0.5 tabular-nums">
+                <div class="text-lg font-semibold text-[#18181B] mt-0.5 tabular-nums">
                   {{ formatRupiah(monthlyIncomeSummary.totalVerifiedAmount) }}
                 </div>
               </div>
 
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5">
                 <div class="text-[11px] font-normal text-[#6B7280]">
                   Transaksi Tunai Terverifikasi
                 </div>
@@ -363,11 +363,11 @@ function handleLogout() {
           <!-- Galeri Hasil Kerja (jika ada foto milestone Sesudah) -->
           <div
             v-if="workGalleryItems.length > 0"
-            class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-3"
+            class="rounded-xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-3"
           >
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm font-semibold text-[#111827] inline-flex items-center gap-1.5">
-                <Camera class="w-4 h-4 text-[#0F5C54]" />
+                <Camera class="w-4 h-4 text-[#18181B]" />
                 <span>Galeri Hasil Kerja</span>
               </h2>
               <span class="text-xs text-[#6B7280] tabular-nums">
@@ -379,7 +379,7 @@ function handleLogout() {
               <div
                 v-for="item in workGalleryItems"
                 :key="item.deal.id"
-                class="rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] overflow-hidden"
+                class="rounded-lg border border-[#E4E4E7] bg-[#F5F4F0] overflow-hidden"
               >
                 <img
                   :src="item.deal.milestoneAfterUrl"
@@ -411,7 +411,7 @@ function handleLogout() {
             <article
               v-for="item in completedHistory"
               :key="item.deal.id"
-              class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-3.5 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
+              class="rounded-xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-3.5 transition-all duration-200 hover:border-[#18181B]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
             >
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -425,7 +425,7 @@ function handleLogout() {
                     <span>{{ item.job?.employerName || 'Pemberi Kerja' }}</span>
                     <span
                       v-if="item.job?.employerKtpVerified"
-                      class="inline-flex items-center gap-1 text-[#0F5C54] font-medium"
+                      class="inline-flex items-center gap-1 text-[#18181B] font-medium"
                     >
                       <ShieldCheck class="w-3.5 h-3.5" />
                       <span>KTP Terverifikasi</span>
@@ -437,7 +437,7 @@ function handleLogout() {
                 </div>
 
                 <div class="text-right shrink-0">
-                  <div class="text-sm font-semibold text-[#0F5C54] tabular-nums">
+                  <div class="text-sm font-semibold text-[#18181B] tabular-nums">
                     {{ formatRupiah(item.deal.agreedWage) }}
                   </div>
                   <div class="text-[11px] font-medium text-[#6B7280]">
@@ -449,11 +449,11 @@ function handleLogout() {
               <!-- Ulasan Pemberi Kerja -->
               <div
                 v-if="item.deal.review"
-                class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-2"
+                class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-2"
               >
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] tabular-nums">
-                    <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
+                    <Star class="w-3.5 h-3.5 fill-[#18181B] text-[#18181B]" />
                     <span>{{ item.deal.review.rating }}.0 / 5.0</span>
                   </div>
                   <span class="text-[11px] font-normal text-[#6B7280]">
@@ -472,7 +472,7 @@ function handleLogout() {
                   <span
                     v-for="tag in item.deal.review.tags"
                     :key="tag"
-                    class="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] text-[11px] font-medium text-[#0F5C54]"
+                    class="px-2 py-0.5 rounded-md bg-white border border-[#E4E4E7] text-[11px] font-medium text-[#18181B]"
                   >
                     {{ tag }}
                   </span>
@@ -483,7 +483,7 @@ function handleLogout() {
 
           <div
             v-else
-            class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center space-y-2"
+            class="rounded-xl bg-white border border-[#E4E4E7] p-8 text-center space-y-2"
           >
             <p class="text-sm font-medium text-[#111827]">
               Belum ada pekerjaan selesai yang tercatat.
@@ -502,10 +502,10 @@ function handleLogout() {
           class="space-y-4"
         >
           <!-- Alamat Acuan & Preferensi Kerja -->
-          <div class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+          <div class="rounded-xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
             <div>
               <h2 class="text-sm font-semibold text-[#111827] flex items-center gap-1.5">
-                <MapPin class="w-4 h-4 text-[#0F5C54] shrink-0" />
+                <MapPin class="w-4 h-4 text-[#18181B] shrink-0" />
                 <span>Alamat Acuan & Preferensi Kerja</span>
               </h2>
               <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
@@ -514,13 +514,13 @@ function handleLogout() {
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1 text-xs">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-1 text-xs">
                 <div class="text-[#6B7280]">Area & Alamat Lengkap</div>
-                <div class="font-semibold text-[#0F5C54]">{{ currentUser.areaLabel }}</div>
+                <div class="font-semibold text-[#18181B]">{{ currentUser.areaLabel }}</div>
                 <div class="text-[#111827] leading-relaxed">{{ currentUser.exactAddress }}</div>
               </div>
 
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1 text-xs text-[#111827]">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-1 text-xs text-[#111827]">
                 <div class="text-[#6B7280]">Kontak & Preferensi</div>
                 <div>Email: <span class="font-medium">{{ currentUser.email }}</span></div>
                 <div>WhatsApp: <span class="font-medium tabular-nums">{{ currentUser.phone }}</span></div>
@@ -531,7 +531,7 @@ function handleLogout() {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <button
                 type="button"
-                class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#0F5C54] bg-[#F0F7F6] text-[#0F5C54] text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors"
+                class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#18181B] bg-[#F0F7F6] text-[#18181B] text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-colors"
                 @click="openSplash"
               >
                 <SlidersHorizontal class="w-4 h-4" />
@@ -540,7 +540,7 @@ function handleLogout() {
 
               <NuxtLink
                 to="/onboarding-profil"
-                class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs sm:text-sm font-medium flex items-center justify-center transition-colors"
+                class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] text-xs sm:text-sm font-medium flex items-center justify-center transition-colors"
               >
                 Ubah Alamat
               </NuxtLink>
@@ -548,7 +548,7 @@ function handleLogout() {
           </div>
 
           <!-- Form Verifikasi KTP (Bersih Tanpa Simulasi Admin) -->
-          <div class="rounded-xl bg-white border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+          <div class="rounded-xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
             <div>
               <h2 class="text-sm font-semibold text-[#111827]">
                 Verifikasi KTP
@@ -560,7 +560,7 @@ function handleLogout() {
 
             <div
               v-if="currentUser.ktpStatus === 'verified'"
-              class="rounded-lg bg-[#F0F7F6] border border-[#0F5C54] p-3.5 flex items-center gap-2.5 text-xs font-medium text-[#0F5C54]"
+              class="rounded-lg bg-[#F0F7F6] border border-[#18181B] p-3.5 flex items-center gap-2.5 text-xs font-medium text-[#18181B]"
             >
               <CheckCircle2 class="w-5 h-5 shrink-0" />
               <span>KTP Anda sudah terverifikasi ({{ currentUser.ktpNumberMasked || '3402••••••••8810' }}).</span>
@@ -579,7 +579,7 @@ function handleLogout() {
                     inputmode="numeric"
                     maxlength="4"
                     placeholder="8810"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition tabular-nums"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition tabular-nums"
                   >
                   <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
                     Digunakan sebagai kode verifikasi identitas warga.
@@ -590,7 +590,7 @@ function handleLogout() {
                   <span class="block text-sm font-medium text-[#111827] mb-1.5">
                     Unggah Foto KTP
                   </span>
-                  <label class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:bg-gray-100 text-xs font-medium text-[#111827] flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                  <label class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-dashed border-[#E4E4E7] bg-[#F5F4F0] hover:bg-gray-100 text-xs font-medium text-[#111827] flex items-center justify-center gap-2 cursor-pointer transition-colors">
                     <Upload class="w-4 h-4 text-[#6B7280] shrink-0" />
                     <span class="truncate">{{ selectedFileName || 'Pilih Foto KTP' }}</span>
                     <input type="file" accept="image/*" class="hidden" @change="handleFileMock">
@@ -603,7 +603,7 @@ function handleLogout() {
 
               <button
                 type="button"
-                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
+                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
                 @click="handleSubmitKtp"
               >
                 {{ currentUser.ktpStatus === 'pending' ? 'Kirim Ulang Dokumen KTP' : 'Ajukan Verifikasi KTP' }}
@@ -614,7 +614,7 @@ function handleLogout() {
           <!-- Tombol Keluar -->
           <button
             type="button"
-            class="w-full min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] font-medium text-sm flex items-center justify-center gap-2 transition-colors"
+            class="w-full min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] font-medium text-sm flex items-center justify-center gap-2 transition-colors"
             @click="handleLogout"
           >
             <LogOut class="w-4 h-4 text-[#6B7280]" />
@@ -634,8 +634,8 @@ function handleLogout() {
         aria-labelledby="slip-modal-title"
         @click.self="isSlipModalOpen = false"
       >
-        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden print:max-h-none print:border-0 print:rounded-none">
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0 print:hidden">
+        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden print:max-h-none print:border-0 print:rounded-none">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0 print:hidden">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -648,7 +648,7 @@ function handleLogout() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F5F4F0]"
                 aria-label="Tutup ringkasan rekap"
                 @click="isSlipModalOpen = false"
               >
@@ -659,9 +659,9 @@ function handleLogout() {
 
           <div
             id="printable-slip"
-            class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1 print:bg-white print:p-0 print:overflow-visible"
+            class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F5F4F0] flex-1 print:bg-white print:p-0 print:overflow-visible"
           >
-            <div class="hidden print:block pb-3 border-b border-[#E5E7EB]">
+            <div class="hidden print:block pb-3 border-b border-[#E4E4E7]">
               <div class="text-base font-semibold text-[#111827]">
                 Slip Gaji Informal • KerjaIn
               </div>
@@ -669,11 +669,11 @@ function handleLogout() {
                 {{ currentUser.name }} ({{ workerCode }}) • {{ monthlyIncomeSummary.monthLabel }}
               </div>
             </div>
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E4E4E7]">
                 <div>
                   <div class="text-xs text-[#6B7280]">Total Penghasilan Terverifikasi</div>
-                  <div class="text-xl font-semibold text-[#0F5C54] tabular-nums">
+                  <div class="text-xl font-semibold text-[#18181B] tabular-nums">
                     {{ formatRupiah(monthlyIncomeSummary.totalVerifiedAmount) }}
                   </div>
                 </div>
@@ -689,7 +689,7 @@ function handleLogout() {
                 <div
                   v-for="row in monthlyIncomeSummary.receipts"
                   :key="row.deal.id"
-                  class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-[#E5E7EB] last:border-0 text-xs"
+                  class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-[#E4E4E7] last:border-0 text-xs"
                 >
                   <div class="min-w-0">
                     <div class="font-medium text-[#111827] truncate">{{ row.jobTitle }}</div>
@@ -697,7 +697,7 @@ function handleLogout() {
                       {{ row.employerName }} • {{ row.deal.refNumber }} • {{ row.dateLabel }}
                     </div>
                   </div>
-                  <div class="font-semibold text-[#0F5C54] shrink-0 tabular-nums">
+                  <div class="font-semibold text-[#18181B] shrink-0 tabular-nums">
                     {{ formatRupiah(row.deal.agreedWage) }}
                   </div>
                 </div>
@@ -708,17 +708,17 @@ function handleLogout() {
             </div>
           </div>
 
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end shrink-0 print:hidden">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end shrink-0 print:hidden">
             <button
               type="button"
-              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-sm font-medium text-[#111827]"
+              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-sm font-medium text-[#111827]"
               @click="isSlipModalOpen = false"
             >
               Tutup
             </button>
             <button
               type="button"
-              class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center justify-center gap-2"
+              class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center justify-center gap-2"
               @click="triggerPrint"
             >
               <Printer class="w-4 h-4" />

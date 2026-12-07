@@ -126,10 +126,10 @@ function handleSave() {
         @click.self="closeSplash"
       >
         <div
-          class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden"
+          class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden"
         >
           <!-- Header Sticky -->
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -145,7 +145,7 @@ function handleSave() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F8F8F6] shrink-0"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F5F4F0] shrink-0"
                 aria-label="Tutup pengaturan"
                 @click="closeSplash"
               >
@@ -155,11 +155,11 @@ function handleSave() {
           </div>
 
           <!-- Body Scrollable -->
-          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1">
+          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F5F4F0] flex-1">
             <!-- a. Pilihan Keahlian -->
-            <section aria-labelledby="section-keahlian" class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <section aria-labelledby="section-keahlian" class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div class="flex items-center gap-2">
-                <Wrench class="w-4 h-4 text-[#0F5C54]" />
+                <Wrench class="w-4 h-4 text-[#18181B]" />
                 <h3 id="section-keahlian" class="text-sm font-semibold text-[#111827]">
                   1. Bidang Pekerjaan yang Bisa Anda Kerjakan
                 </h3>
@@ -171,8 +171,8 @@ function handleSave() {
                 class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3 transition-colors text-left"
                 :class="
                   draftAllAround
-                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                    : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#111827] hover:bg-gray-100'
+                    ? 'bg-[#18181B] border-[#18181B] text-white'
+                    : 'bg-[#F5F4F0] border-[#E4E4E7] text-[#111827] hover:bg-gray-100'
                 "
                 @click="toggleAllAround"
               >
@@ -191,8 +191,8 @@ function handleSave() {
                   class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border"
                   :class="
                     draftAllAround
-                      ? 'bg-white text-[#0F5C54] border-white'
-                      : 'bg-white border-[#E5E7EB] text-transparent'
+                      ? 'bg-white text-[#18181B] border-white'
+                      : 'bg-white border-[#E4E4E7] text-transparent'
                   "
                 >
                   <Check class="w-3.5 h-3.5" stroke-width="2.5" />
@@ -208,8 +208,8 @@ function handleSave() {
                   class="min-h-[44px] px-3 py-2 rounded-lg border text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors"
                   :class="
                     draftAllAround || draftSkills.includes(skill)
-                      ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
-                      : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                      ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
+                      : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
                   "
                   @click="toggleSkill(skill)"
                 >
@@ -218,8 +218,8 @@ function handleSave() {
                     class="w-4 h-4 rounded flex items-center justify-center shrink-0 border"
                     :class="
                       draftAllAround || draftSkills.includes(skill)
-                        ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                        : 'border-[#E5E7EB] bg-white'
+                        ? 'bg-[#18181B] border-[#18181B] text-white'
+                        : 'border-[#E4E4E7] bg-white'
                     "
                   >
                     <Check
@@ -233,10 +233,10 @@ function handleSave() {
             </section>
 
             <!-- b. Pilihan Hari Siap Kerja -->
-            <section aria-labelledby="section-hari" class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <section aria-labelledby="section-hari" class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <CalendarDays class="w-4 h-4 text-[#0F5C54]" />
+                  <CalendarDays class="w-4 h-4 text-[#18181B]" />
                   <h3 id="section-hari" class="text-sm font-semibold text-[#111827]">
                     2. Hari Siap Kerja
                   </h3>
@@ -247,8 +247,8 @@ function handleSave() {
                   class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                   :class="
                     draftEveryDay
-                      ? 'bg-[#0F5C54] text-white border-[#0F5C54]'
-                      : 'bg-white text-[#111827] border-[#E5E7EB] hover:bg-[#F8F8F6]'
+                      ? 'bg-[#18181B] text-white border-[#18181B]'
+                      : 'bg-white text-[#111827] border-[#E4E4E7] hover:bg-[#F5F4F0]'
                   "
                   @click="selectEveryDay"
                 >
@@ -264,8 +264,8 @@ function handleSave() {
                   class="min-h-[44px] px-2 py-1.5 rounded-lg border text-xs font-medium transition-colors text-center"
                   :class="
                     draftDays.includes(day)
-                      ? 'bg-[#0F5C54] text-white border-[#0F5C54]'
-                      : 'bg-white text-[#111827] border-[#E5E7EB] hover:bg-[#F8F8F6]'
+                      ? 'bg-[#18181B] text-white border-[#18181B]'
+                      : 'bg-white text-[#111827] border-[#E4E4E7] hover:bg-[#F5F4F0]'
                   "
                   @click="toggleDay(day)"
                 >
@@ -275,9 +275,9 @@ function handleSave() {
             </section>
 
             <!-- c. Pilihan Radius Notifikasi -->
-            <section aria-labelledby="section-radius" class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <section aria-labelledby="section-radius" class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div class="flex items-center gap-2">
-                <Compass class="w-4 h-4 text-[#0F5C54]" />
+                <Compass class="w-4 h-4 text-[#18181B]" />
                 <h3 id="section-radius" class="text-sm font-semibold text-[#111827]">
                   3. Jarak Notifikasi Lowongan
                 </h3>
@@ -291,8 +291,8 @@ function handleSave() {
                   class="min-h-[44px] rounded-lg border font-semibold text-sm transition-colors"
                   :class="
                     draftRadius === km
-                      ? 'bg-[#0F5C54] text-white border-[#0F5C54]'
-                      : 'bg-white text-[#111827] border-[#E5E7EB] hover:bg-[#F8F8F6]'
+                      ? 'bg-[#18181B] text-white border-[#18181B]'
+                      : 'bg-white text-[#111827] border-[#E4E4E7] hover:bg-[#F5F4F0]'
                   "
                   @click="draftRadius = km"
                 >
@@ -306,10 +306,10 @@ function handleSave() {
           </div>
 
           <!-- Footer Sticky -->
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white space-y-1.5 shrink-0">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white space-y-1.5 shrink-0">
             <button
               type="button"
-              class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors"
               @click="handleSave"
             >
               <BellRing class="w-4 h-4 shrink-0" />
@@ -318,7 +318,7 @@ function handleSave() {
 
             <button
               type="button"
-              class="w-full min-h-[44px] px-3 py-2 rounded-lg text-[#6B7280] hover:bg-[#F8F8F6] font-medium text-xs underline underline-offset-2 transition-colors"
+              class="w-full min-h-[44px] px-3 py-2 rounded-lg text-[#6B7280] hover:bg-[#F5F4F0] font-medium text-xs underline underline-offset-2 transition-colors"
               @click="skipAsEmployerOnly"
             >
               Lewati, saya hanya ingin cari pekerja

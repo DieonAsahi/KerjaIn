@@ -136,7 +136,7 @@ function handleChatClick(job: JobPosting) {
         <!-- Kartu Status Kesiapan Kerja -->
         <section
           aria-labelledby="status-kesiapan-title"
-          class="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-3"
+          class="rounded-xl bg-white border border-[#E4E4E7] p-4 space-y-3"
         >
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -159,8 +159,8 @@ function handleChatClick(job: JobPosting) {
               class="min-h-[44px] min-w-[78px] px-3 rounded-lg text-xs font-medium border transition-colors shrink-0"
               :class="
                 workerPrefs.isAvailableToday
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                  : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
+                  ? 'bg-[#18181B] border-[#18181B] text-white'
+                  : 'bg-[#F5F4F0] border-[#E4E4E7] text-[#6B7280]'
               "
               @click="toggleReadyToWork"
             >
@@ -179,7 +179,7 @@ function handleChatClick(job: JobPosting) {
 
           <button
             type="button"
-            class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 transition-colors"
+            class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 transition-colors"
             @click="openSplash"
           >
             <SlidersHorizontal class="w-4 h-4 text-[#6B7280]" />
@@ -190,7 +190,7 @@ function handleChatClick(job: JobPosting) {
         <!-- Panel Filter Kategori & Radius Ringkas -->
         <section
           aria-label="Filter Kategori dan Radius"
-          class="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-4"
+          class="rounded-xl bg-white border border-[#E4E4E7] p-4 space-y-4"
         >
           <div class="space-y-2">
             <h2 class="text-xs font-semibold text-[#111827]">
@@ -204,8 +204,8 @@ function handleChatClick(job: JobPosting) {
                 class="min-h-[44px] px-3 py-2 rounded-lg text-xs text-left whitespace-nowrap transition-colors shrink-0 border lg:border-0"
                 :class="
                   selectedCategoryFilter === cat
-                    ? 'bg-[#F0F7F6] text-[#0F5C54] font-semibold border-[#0F5C54]'
-                    : 'bg-white text-[#6B7280] hover:bg-[#F8F8F6] hover:text-[#111827] border-[#E5E7EB] font-medium'
+                    ? 'bg-[#F0F7F6] text-[#18181B] font-semibold border-[#18181B]'
+                    : 'bg-white text-[#6B7280] hover:bg-[#F5F4F0] hover:text-[#111827] border-[#E4E4E7] font-medium'
                 "
                 @click="selectedCategoryFilter = cat"
               >
@@ -214,7 +214,7 @@ function handleChatClick(job: JobPosting) {
             </div>
             <button
               type="button"
-              class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] hover:bg-gray-100 text-xs font-medium text-[#0F5C54] text-left transition-colors"
+              class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-[#F5F4F0] hover:bg-gray-100 text-xs font-medium text-[#18181B] text-left transition-colors"
               @click="showAllCategories = !showAllCategories"
             >
               {{ showAllCategories ? 'Tampilkan 6 kategori utama' : `Lihat semua kategori (${SKILL_CATEGORIES.length})` }}
@@ -224,7 +224,7 @@ function handleChatClick(job: JobPosting) {
           <div class="pt-3 border-t border-gray-200 space-y-2.5">
             <div class="flex items-center justify-between text-xs gap-2">
               <span class="font-medium text-[#111827]">Jangkauan Lokasi</span>
-              <span class="font-medium text-[#0F5C54]">{{ activeRadiusLabel }}</span>
+              <span class="font-medium text-[#18181B]">{{ activeRadiusLabel }}</span>
             </div>
             <div
               role="radiogroup"
@@ -240,8 +240,8 @@ function handleChatClick(job: JobPosting) {
                 class="min-h-[44px] px-2.5 rounded-lg border text-xs font-medium transition-colors"
                 :class="
                   !includeOutsideRadius && workerPrefs.workRadiusKm === km
-                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                    : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                    ? 'bg-[#18181B] border-[#18181B] text-white'
+                    : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
                 "
                 @click="selectRadius(km)"
               >
@@ -254,8 +254,8 @@ function handleChatClick(job: JobPosting) {
                 class="col-span-2 min-h-[44px] px-3 rounded-lg border text-xs font-medium transition-colors"
                 :class="
                   includeOutsideRadius
-                    ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                    : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                    ? 'bg-[#18181B] border-[#18181B] text-white'
+                    : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
                 "
                 @click="selectAllAreas"
               >
@@ -278,12 +278,12 @@ function handleChatClick(job: JobPosting) {
                 type="search"
                 placeholder="Cari pekerjaan harian: angkut, cat, kurir, serabutan..."
                 aria-label="Cari pekerjaan"
-                class="w-full min-h-[44px] pl-10 pr-11 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                class="w-full min-h-[44px] pl-10 pr-11 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
               >
               <button
                 v-if="searchQuery"
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F8F8F6] absolute right-0 top-1/2 -translate-y-1/2"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F5F4F0] absolute right-0 top-1/2 -translate-y-1/2"
                 aria-label="Hapus pencarian"
                 @click="searchQuery = ''"
               >
@@ -294,7 +294,7 @@ function handleChatClick(job: JobPosting) {
             <button
               v-if="searchQuery || selectedCategoryFilter !== 'Semua' || includeOutsideRadius || quickFilter !== 'semua'"
               type="button"
-              class="min-h-[44px] px-3.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-xs font-medium text-[#111827] shrink-0"
+              class="min-h-[44px] px-3.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-xs font-medium text-[#111827] shrink-0"
               @click="resetFilters"
             >
               Reset
@@ -313,8 +313,8 @@ function handleChatClick(job: JobPosting) {
               class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs whitespace-nowrap transition-colors"
               :class="
                 quickFilter === opt.value
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white font-semibold'
-                  : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6] font-medium'
+                  ? 'bg-[#18181B] border-[#18181B] text-white font-semibold'
+                  : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0] font-medium'
               "
               @click="quickFilter = opt.value"
             >
@@ -341,18 +341,18 @@ function handleChatClick(job: JobPosting) {
           <article
             v-for="job in displayedJobs"
             :key="job.id"
-            class="rounded-xl bg-white border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
+            class="rounded-xl bg-white border border-[#E4E4E7] p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:border-[#18181B]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
           >
             <div class="space-y-3">
               <!-- Baris Kategori, Urgensi & Jarak -->
               <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <span class="px-2.5 py-1 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[11px] font-medium text-[#6B7280]">
+                  <span class="px-2.5 py-1 rounded-md bg-[#F5F4F0] border border-[#E4E4E7] text-[11px] font-medium text-[#6B7280]">
                     {{ job.category }}
                   </span>
                   <span
                     v-if="isJobToday(job)"
-                    class="px-2.5 py-1 rounded-md bg-[#F0F7F6] border border-[#0F5C54]/30 text-[11px] font-semibold text-[#0F5C54]"
+                    class="px-2.5 py-1 rounded-md bg-[#F0F7F6] border border-[#18181B]/30 text-[11px] font-semibold text-[#18181B]"
                   >
                     Butuh Hari Ini
                   </span>
@@ -364,7 +364,7 @@ function handleChatClick(job: JobPosting) {
 
               <!-- Judul & Deskripsi -->
               <NuxtLink :to="`/jobs/${job.id}`" class="block group">
-                <h3 class="text-[15px] font-semibold text-[#111827] group-hover:text-[#0F5C54] leading-snug line-clamp-2 break-words">
+                <h3 class="text-[15px] font-semibold text-[#111827] group-hover:text-[#18181B] leading-snug line-clamp-2 break-words">
                   {{ job.title }}
                 </h3>
                 <p class="text-xs font-normal text-[#6B7280] mt-1 leading-relaxed line-clamp-2">
@@ -375,7 +375,7 @@ function handleChatClick(job: JobPosting) {
               <!-- Nominal Upah, Durasi & Kuota Pekerja -->
               <div class="pt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <div>
-                  <span class="text-base font-semibold text-[#0F5C54] tabular-nums">
+                  <span class="text-base font-semibold text-[#18181B] tabular-nums">
                     {{ formatWageWithUnit(job.wagePerPerson, job.wageUnit) }}
                   </span>
                   <span class="text-xs font-normal text-[#6B7280] tabular-nums">
@@ -389,7 +389,7 @@ function handleChatClick(job: JobPosting) {
                   </div>
                 </div>
                 <span class="inline-flex items-center gap-1 text-xs font-medium text-[#111827] shrink-0 tabular-nums">
-                  <Users class="w-3.5 h-3.5 text-[#0F5C54]" />
+                  <Users class="w-3.5 h-3.5 text-[#18181B]" />
                   <span>
                     {{
                       getRemainingQuota(job) > 0
@@ -413,8 +413,8 @@ function handleChatClick(job: JobPosting) {
               </div>
 
               <!-- Ringkasan Hak & Perjanjian Kerja -->
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] px-3 py-2 flex items-start gap-2">
-                <CheckCircle2 class="w-3.5 h-3.5 text-[#0F5C54] shrink-0 mt-0.5" />
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] px-3 py-2 flex items-start gap-2">
+                <CheckCircle2 class="w-3.5 h-3.5 text-[#18181B] shrink-0 mt-0.5" />
                 <p class="text-[11px] font-medium text-[#111827] leading-relaxed">
                   {{ job.agreementTerms.slice(0, 3).join(' • ') }}
                 </p>
@@ -430,7 +430,7 @@ function handleChatClick(job: JobPosting) {
                   </span>
                   <span
                     v-if="job.employerKtpVerified"
-                    class="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F5C54] shrink-0"
+                    class="inline-flex items-center gap-1 text-[11px] font-medium text-[#18181B] shrink-0"
                   >
                     <ShieldCheck class="w-3.5 h-3.5" />
                     <span>KTP Terverifikasi</span>
@@ -451,7 +451,7 @@ function handleChatClick(job: JobPosting) {
               <div v-if="job.employerId === currentUser.id">
                 <NuxtLink
                   :to="`/jobs/${job.id}`"
-                  class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-xs sm:text-sm font-medium flex items-center justify-center transition-colors"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-xs sm:text-sm font-medium flex items-center justify-center transition-colors"
                 >
                   Lihat Detail & Pelamar
                 </NuxtLink>
@@ -460,7 +460,7 @@ function handleChatClick(job: JobPosting) {
               <div v-else class="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
                   @click="handleChatClick(job)"
                 >
                   <MessageCircle class="w-4 h-4 text-[#6B7280] shrink-0" />
@@ -472,8 +472,8 @@ function handleChatClick(job: JobPosting) {
                   class="min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium inline-flex items-center justify-center transition-colors"
                   :class="
                     getUserDealForJob(job.id)
-                      ? 'bg-[#F0F7F6] border border-[#0F5C54] text-[#0F5C54]'
-                      : 'bg-[#0F5C54] hover:bg-[#0B4741] text-white'
+                      ? 'bg-[#F0F7F6] border border-[#18181B] text-[#18181B]'
+                      : 'bg-[#18181B] hover:bg-[#0B4741] text-white'
                   "
                   @click="applyToJob(job)"
                 >
@@ -491,7 +491,7 @@ function handleChatClick(job: JobPosting) {
         <!-- Empty State -->
         <section
           v-else
-          class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center space-y-3"
+          class="rounded-xl bg-white border border-[#E4E4E7] p-8 text-center space-y-3"
         >
           <p class="text-sm font-medium text-[#111827]">
             {{
@@ -504,14 +504,14 @@ function handleChatClick(job: JobPosting) {
             <button
               v-if="!includeOutsideRadius"
               type="button"
-              class="min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium"
+              class="min-h-[44px] px-4 py-2 rounded-lg bg-[#18181B] text-white text-xs font-medium"
               @click="selectAllAreas"
             >
               Tampilkan Semua Area
             </button>
             <button
               type="button"
-              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-[#111827] text-xs font-medium"
+              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white text-[#111827] text-xs font-medium"
               @click="resetFilters"
             >
               Reset Filter

@@ -107,10 +107,10 @@ function statusLabel(status: ApplicationStatus): string {
 }
 
 function statusPillClass(status: ApplicationStatus): string {
-  if (status === 'accepted') return 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
-  if (status === 'in_progress') return 'bg-[#F8F8F6] border-[#0F5C54] text-[#0F5C54]'
-  if (status === 'completed') return 'bg-[#F8F8F6] border-[#E5E7EB] text-[#111827]'
-  return 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
+  if (status === 'accepted') return 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
+  if (status === 'in_progress') return 'bg-[#F5F4F0] border-[#18181B] text-[#18181B]'
+  if (status === 'completed') return 'bg-[#F5F4F0] border-[#E4E4E7] text-[#111827]'
+  return 'bg-[#F5F4F0] border-[#E4E4E7] text-[#6B7280]'
 }
 
 function getActiveDealsForPostedJob(jobId: string) {
@@ -287,7 +287,7 @@ function submitReport() {
       <div
         role="tablist"
         aria-label="Pilih peran aktivitas"
-        class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-[#E5E7EB] md:min-w-[340px]"
+        class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-[#E4E4E7] md:min-w-[340px]"
       >
         <button
           type="button"
@@ -296,8 +296,8 @@ function submitReport() {
           class="min-h-[44px] px-3 rounded-lg text-xs font-medium transition-colors tabular-nums"
           :class="
             sectionMode === 'pekerja'
-              ? 'bg-[#0F5C54] text-white font-semibold'
-              : 'text-[#6B7280] hover:bg-[#F8F8F6] hover:text-[#111827]'
+              ? 'bg-[#18181B] text-white font-semibold'
+              : 'text-[#6B7280] hover:bg-[#F5F4F0] hover:text-[#111827]'
           "
           @click="sectionMode = 'pekerja'"
         >
@@ -310,8 +310,8 @@ function submitReport() {
           class="min-h-[44px] px-3 rounded-lg text-xs font-medium transition-colors tabular-nums"
           :class="
             sectionMode === 'pemberi_kerja'
-              ? 'bg-[#0F5C54] text-white font-semibold'
-              : 'text-[#6B7280] hover:bg-[#F8F8F6] hover:text-[#111827]'
+              ? 'bg-[#18181B] text-white font-semibold'
+              : 'text-[#6B7280] hover:bg-[#F5F4F0] hover:text-[#111827]'
           "
           @click="sectionMode = 'pemberi_kerja'"
         >
@@ -338,8 +338,8 @@ function submitReport() {
           class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
           :class="
             statusFilter === tab.id
-              ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-              : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+              ? 'bg-[#18181B] border-[#18181B] text-white'
+              : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
           "
           @click="statusFilter = tab.id as typeof statusFilter"
         >
@@ -352,7 +352,7 @@ function submitReport() {
           <!-- KARTU STATUS MENUNGGU -->
           <article
             v-if="deal.status === 'pending'"
-            class="rounded-xl bg-white border border-[#E5E7EB] p-5 space-y-3 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
+            class="rounded-xl bg-white border border-[#E4E4E7] p-5 space-y-3 transition-all duration-200 hover:border-[#18181B]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
           >
             <div class="flex items-center justify-between gap-2">
               <span
@@ -361,7 +361,7 @@ function submitReport() {
               >
                 {{ statusLabel(deal.status) }}
               </span>
-              <span class="text-xs font-semibold text-[#0F5C54] tabular-nums">
+              <span class="text-xs font-semibold text-[#18181B] tabular-nums">
                 {{ formatRupiah(deal.agreedWage) }}
               </span>
             </div>
@@ -375,11 +375,11 @@ function submitReport() {
               </p>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+            <div class="flex items-center justify-between pt-2 border-t border-dashed border-[#E4E4E7] text-xs text-[#6B7280]">
               <span>Diajukan {{ deal.createdAt }}</span>
               <NuxtLink
                 :to="`/jobs/${deal.jobId}`"
-                class="font-medium text-[#0F5C54] inline-flex items-center gap-1 min-h-[44px] px-2 hover:underline"
+                class="font-medium text-[#18181B] inline-flex items-center gap-1 min-h-[44px] px-2 hover:underline"
               >
                 <span>Detail</span>
                 <ChevronRight class="w-4 h-4" />
@@ -390,14 +390,14 @@ function submitReport() {
           <!-- KARTU PERJANJIAN KERJA DIGITAL (Model Karcis / Surat Perjanjian) -->
           <article
             v-else
-            class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
+            class="rounded-xl bg-white border border-[#E4E4E7] overflow-hidden transition-all duration-200 hover:border-[#18181B]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
           >
             <!-- Bagian Atas Karcis (Identitas Surat & Stempel) -->
-            <div class="bg-[#F8F8F6] px-5 py-4 border-b border-dashed border-[#E5E7EB] relative">
+            <div class="bg-[#F5F4F0] px-5 py-4 border-b border-dashed border-[#E4E4E7] relative">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#6B7280]">
-                    <FileText class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <FileText class="w-3.5 h-3.5 text-[#18181B]" />
                     <span>KARTU KESEPAKATAN DIGITAL</span>
                   </div>
                   <div class="text-xs font-semibold text-[#111827] mt-0.5 tracking-wide tabular-nums">
@@ -410,10 +410,10 @@ function submitReport() {
                   class="px-2.5 py-1 rounded-md border text-[11px] font-semibold tracking-wide uppercase"
                   :class="
                     deal.status === 'accepted'
-                      ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+                      ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
                       : deal.status === 'in_progress'
-                        ? 'bg-white border-[#0F5C54] text-[#0F5C54]'
-                        : 'bg-[#F0F7F6] border-[#0F5C54]/30 text-[#0F5C54]'
+                        ? 'bg-white border-[#18181B] text-[#18181B]'
+                        : 'bg-[#F0F7F6] border-[#18181B]/30 text-[#18181B]'
                   "
                 >
                   {{
@@ -446,15 +446,15 @@ function submitReport() {
 
               <!-- Nominal Upah Terkunci & Jam Mulai -->
               <div class="grid grid-cols-2 gap-3">
-                <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3">
+                <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3">
                   <div class="text-[11px] font-normal text-[#6B7280]">
                     Upah Terkunci
                   </div>
-                  <div class="text-base font-semibold text-[#0F5C54] mt-0.5 tabular-nums">
+                  <div class="text-base font-semibold text-[#18181B] mt-0.5 tabular-nums">
                     {{ formatRupiah(deal.agreedWage) }}
                   </div>
                 </div>
-                <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3">
+                <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3">
                   <div class="text-[11px] font-normal text-[#6B7280]">
                     Jadwal Mulai
                   </div>
@@ -466,13 +466,13 @@ function submitReport() {
               </div>
 
               <!-- Alamat Presisi Terbuka -->
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1.5">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
-                    <MapPin class="w-4 h-4 text-[#0F5C54]" />
+                    <MapPin class="w-4 h-4 text-[#18181B]" />
                     Alamat Presisi Terbuka
                   </span>
-                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F5C54]">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#18181B]">
                     <ShieldCheck class="w-3.5 h-3.5" />
                     Sah
                   </span>
@@ -480,7 +480,7 @@ function submitReport() {
                 <p class="text-xs font-normal text-[#111827] leading-relaxed">
                   {{ getJobForDeal(deal.jobId)?.exactAddress }}
                 </p>
-                <div class="flex items-center gap-1.5 text-xs font-medium text-[#0F5C54] pt-0.5 tabular-nums">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-[#18181B] pt-0.5 tabular-nums">
                   <Phone class="w-3.5 h-3.5" />
                   <span>{{ getJobForDeal(deal.jobId)?.employerPhone }}</span>
                 </div>
@@ -495,7 +495,7 @@ function submitReport() {
                   <span
                     v-for="term in deal.agreedTerms"
                     :key="term"
-                    class="px-2.5 py-1 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[11px] font-normal text-[#111827]"
+                    class="px-2.5 py-1 rounded-md bg-[#F5F4F0] border border-[#E4E4E7] text-[11px] font-normal text-[#111827]"
                   >
                     ✓ {{ term }}
                   </span>
@@ -509,14 +509,14 @@ function submitReport() {
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
-                    <Camera class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <Camera class="w-3.5 h-3.5 text-[#18181B]" />
                     <span>Foto Milestone (Opsional)</span>
                   </span>
                   <span class="text-[11px] text-[#6B7280]">Bukti sebelum & sesudah kerja</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
-                  <label class="rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:border-[#0F5C54]/50 p-2.5 cursor-pointer flex flex-col items-center justify-center gap-1.5 min-h-[88px] overflow-hidden transition-colors">
+                  <label class="rounded-lg border border-dashed border-[#E4E4E7] bg-[#F5F4F0] hover:border-[#18181B]/50 p-2.5 cursor-pointer flex flex-col items-center justify-center gap-1.5 min-h-[88px] overflow-hidden transition-colors">
                     <img
                       v-if="deal.milestoneBeforeUrl"
                       :src="deal.milestoneBeforeUrl"
@@ -535,7 +535,7 @@ function submitReport() {
                     >
                   </label>
 
-                  <label class="rounded-lg border border-dashed border-[#E5E7EB] bg-[#F8F8F6] hover:border-[#0F5C54]/50 p-2.5 cursor-pointer flex flex-col items-center justify-center gap-1.5 min-h-[88px] overflow-hidden transition-colors">
+                  <label class="rounded-lg border border-dashed border-[#E4E4E7] bg-[#F5F4F0] hover:border-[#18181B]/50 p-2.5 cursor-pointer flex flex-col items-center justify-center gap-1.5 min-h-[88px] overflow-hidden transition-colors">
                     <img
                       v-if="deal.milestoneAfterUrl"
                       :src="deal.milestoneAfterUrl"
@@ -562,19 +562,19 @@ function submitReport() {
                 class="rounded-lg border p-3.5 space-y-2.5"
                 :class="
                   deal.paymentConfirmedByEmployer && deal.paymentConfirmedByWorker
-                    ? 'bg-[#F0F7F6] border-[#0F5C54]/40'
-                    : 'bg-[#F8F8F6] border-[#E5E7EB]'
+                    ? 'bg-[#F0F7F6] border-[#18181B]/40'
+                    : 'bg-[#F5F4F0] border-[#E4E4E7]'
                 "
               >
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
-                    <Receipt class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <Receipt class="w-3.5 h-3.5 text-[#18181B]" />
                     <span>Konfirmasi Pembayaran Tunai</span>
                   </span>
 
                   <span
                     v-if="deal.paymentConfirmedByEmployer && deal.paymentConfirmedByWorker"
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#0F5C54] text-[11px] font-semibold text-[#0F5C54]"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#18181B] text-[11px] font-semibold text-[#18181B]"
                   >
                     <ShieldCheck class="w-3 h-3" />
                     <span>Kuitansi Tunai Terverifikasi</span>
@@ -599,7 +599,7 @@ function submitReport() {
                 <button
                   v-if="!deal.paymentConfirmedByWorker"
                   type="button"
-                  class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#0F5C54] hover:bg-[#F0F7F6] text-[#0F5C54] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#18181B] hover:bg-[#F0F7F6] text-[#18181B] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
                   @click="confirmCashPayment(deal.id, 'worker')"
                 >
                   <Check class="w-4 h-4 shrink-0" />
@@ -610,21 +610,21 @@ function submitReport() {
               <!-- Stempel Waktu Check-In / Ulasan -->
               <div
                 v-if="deal.checkedInAt || deal.review"
-                class="rounded-lg bg-[#F8F8F6] border border-dashed border-[#E5E7EB] p-3 space-y-1.5 text-xs"
+                class="rounded-lg bg-[#F5F4F0] border border-dashed border-[#E4E4E7] p-3 space-y-1.5 text-xs"
               >
-                <div v-if="deal.checkedInAt" class="flex items-center gap-1.5 text-[#0F5C54] font-medium tabular-nums">
+                <div v-if="deal.checkedInAt" class="flex items-center gap-1.5 text-[#18181B] font-medium tabular-nums">
                   <Clock class="w-3.5 h-3.5 shrink-0" />
                   <span>Tiba di lokasi: {{ deal.checkedInAt }}</span>
                 </div>
                 <div v-if="deal.review" class="flex items-start gap-1.5 text-[#111827] font-medium tabular-nums">
-                  <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54] shrink-0 mt-0.5" />
+                  <Star class="w-3.5 h-3.5 fill-[#18181B] text-[#18181B] shrink-0 mt-0.5" />
                   <span>Rating {{ deal.review.rating }}/5 • "{{ deal.review.comment }}"</span>
                 </div>
               </div>
             </div>
 
             <!-- Garis Potong Karcis Bawah + Lekukan Samping -->
-            <div class="relative border-t border-dashed border-[#E5E7EB]">
+            <div class="relative border-t border-dashed border-[#E4E4E7]">
               <span class="ticket-notch-left absolute -top-2 -left-2 pointer-events-none" />
               <span class="ticket-notch-right absolute -top-2 -right-2 pointer-events-none" />
             </div>
@@ -635,7 +635,7 @@ function submitReport() {
                 <button
                   v-if="deal.status === 'accepted'"
                   type="button"
-                  class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+                  class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                   @click="openPinModal(deal)"
                 >
                   <KeyRound class="w-4 h-4" />
@@ -646,7 +646,7 @@ function submitReport() {
                   <button
                     v-if="deal.status === 'accepted' || deal.status === 'in_progress'"
                     type="button"
-                    class="min-h-[44px] px-3 py-2 rounded-lg bg-[#F0F7F6] border border-[#0F5C54] text-[#0F5C54] font-medium text-xs flex items-center justify-center gap-1.5"
+                    class="min-h-[44px] px-3 py-2 rounded-lg bg-[#F0F7F6] border border-[#18181B] text-[#18181B] font-medium text-xs flex items-center justify-center gap-1.5"
                     @click="openReviewModal(deal)"
                   >
                     <CheckCircle2 class="w-4 h-4 shrink-0" />
@@ -666,7 +666,7 @@ function submitReport() {
                 <button
                   v-if="deal.status === 'accepted'"
                   type="button"
-                  class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#6B7280] hover:text-red-600 text-xs font-medium flex items-center justify-center transition-colors"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#6B7280] hover:text-red-600 text-xs font-medium flex items-center justify-center transition-colors"
                   @click="openCancelModal(deal)"
                 >
                   Batalkan Kesepakatan
@@ -679,7 +679,7 @@ function submitReport() {
                 class="flex items-center justify-between gap-2 text-xs"
               >
                 <span class="text-[#6B7280] inline-flex items-center gap-1.5">
-                  <CheckCircle2 class="w-3.5 h-3.5 text-[#0F5C54]" />
+                  <CheckCircle2 class="w-3.5 h-3.5 text-[#18181B]" />
                   <span>Pembayaran & kesepakatan selesai</span>
                 </span>
 
@@ -699,14 +699,14 @@ function submitReport() {
 
       <div
         v-else
-        class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center space-y-3"
+        class="rounded-xl bg-white border border-[#E4E4E7] p-8 text-center space-y-3"
       >
         <p class="text-sm font-medium text-[#111827]">
           Belum ada aktivitas pada kategori ini.
         </p>
         <NuxtLink
           to="/beranda"
-          class="inline-flex min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium items-center"
+          class="inline-flex min-h-[44px] px-4 py-2 rounded-lg bg-[#18181B] text-white text-xs font-medium items-center"
         >
           Cari Lowongan Terdekat
         </NuxtLink>
@@ -721,17 +721,17 @@ function submitReport() {
         <article
           v-for="myJob in myPostedJobs"
           :key="myJob.id"
-          class="rounded-xl bg-white border border-[#E5E7EB] p-5 space-y-4 transition-all duration-200 hover:border-[#0F5C54]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
+          class="rounded-xl bg-white border border-[#E4E4E7] p-5 space-y-4 transition-all duration-200 hover:border-[#18181B]/35 hover:shadow-[0_2px_12px_rgba(15,92,84,0.06)]"
         >
           <!-- Header Lowongan Diposting -->
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[#6B7280] text-[11px] font-medium">
+              <span class="px-2.5 py-1 rounded-md bg-[#F5F4F0] border border-[#E4E4E7] text-[#6B7280] text-[11px] font-medium">
                 {{ myJob.category }}
               </span>
               <span
                 class="text-xs font-medium tabular-nums"
-                :class="myJob.status === 'completed' ? 'text-[#0F5C54]' : 'text-[#6B7280]'"
+                :class="myJob.status === 'completed' ? 'text-[#18181B]' : 'text-[#6B7280]'"
               >
                 {{
                   myJob.status === 'completed'
@@ -754,17 +754,17 @@ function submitReport() {
           <!-- Daftar Pekerja Diterima / Sedang Bekerja / Selesai -->
           <div
             v-if="getActiveDealsForPostedJob(myJob.id).length > 0"
-            class="space-y-3 pt-2 border-t border-dashed border-[#E5E7EB]"
+            class="space-y-3 pt-2 border-t border-dashed border-[#E4E4E7]"
           >
             <div class="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-              <UserCheck class="w-4 h-4 text-[#0F5C54]" />
+              <UserCheck class="w-4 h-4 text-[#18181B]" />
               <span>Pekerja Terpilih</span>
             </div>
 
             <div
               v-for="workerDeal in getActiveDealsForPostedJob(myJob.id)"
               :key="workerDeal.id"
-              class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-4 space-y-3"
+              class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-4 space-y-3"
             >
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -774,7 +774,7 @@ function submitReport() {
                     </span>
                     <span
                       v-if="workerDeal.workerKtpStatus === 'verified'"
-                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0F7F6] border border-[#0F5C54]/30 text-[11px] font-medium text-[#0F5C54]"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0F7F6] border border-[#18181B]/30 text-[11px] font-medium text-[#18181B]"
                     >
                       <ShieldCheck class="w-3 h-3" />
                       <span>KTP Terverifikasi</span>
@@ -784,7 +784,7 @@ function submitReport() {
                   <div class="text-xs text-[#6B7280] mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                     <span
                       class="font-medium"
-                      :class="workerDeal.checkedInAt ? 'text-[#0F5C54]' : 'text-[#6B7280]'"
+                      :class="workerDeal.checkedInAt ? 'text-[#18181B]' : 'text-[#6B7280]'"
                     >
                       {{ workerDeal.checkedInAt ? `Check-In: ${workerDeal.checkedInAt}` : 'Menunggu Check-In lokasi' }}
                     </span>
@@ -794,7 +794,7 @@ function submitReport() {
                 </div>
 
                 <div class="text-right shrink-0">
-                  <div class="text-sm font-semibold text-[#0F5C54] tabular-nums">
+                  <div class="text-sm font-semibold text-[#18181B] tabular-nums">
                     {{ formatRupiah(workerDeal.agreedWage) }}
                   </div>
                   <div class="text-[11px] font-medium text-[#6B7280]">
@@ -812,18 +812,18 @@ function submitReport() {
               <!-- Kotak PIN Kehadiran 4-Digit untuk Pekerja berstatus accepted -->
               <div
                 v-if="workerDeal.status === 'accepted'"
-                class="rounded-lg bg-white border border-[#E5E7EB] p-3 flex flex-wrap items-center justify-between gap-3"
+                class="rounded-lg bg-white border border-[#E4E4E7] p-3 flex flex-wrap items-center justify-between gap-3"
               >
                 <div class="space-y-0.5">
                   <div class="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                    <KeyRound class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <KeyRound class="w-3.5 h-3.5 text-[#18181B]" />
                     <span>PIN Kehadiran</span>
                   </div>
                   <p class="text-[11px] text-[#6B7280] leading-relaxed">
                     Sebutkan PIN ini ke pekerja saat tiba di lokasi.
                   </p>
                 </div>
-                <div class="px-3.5 py-2 rounded-lg bg-[#F0F7F6] border border-[#0F5C54]/30 text-base font-semibold tracking-widest text-[#0F5C54] tabular-nums">
+                <div class="px-3.5 py-2 rounded-lg bg-[#F0F7F6] border border-[#18181B]/30 text-base font-semibold tracking-widest text-[#18181B] tabular-nums">
                   {{ workerDeal.checkinPin.split('').join(' ') }}
                 </div>
               </div>
@@ -831,11 +831,11 @@ function submitReport() {
               <!-- Konfirmasi Bayar Tunai 2-Arah (Sisi Pemberi Kerja) -->
               <div
                 v-if="workerDeal.status === 'in_progress' || workerDeal.status === 'completed'"
-                class="rounded-lg bg-white border border-[#E5E7EB] p-3 flex flex-wrap items-center justify-between gap-2"
+                class="rounded-lg bg-white border border-[#E4E4E7] p-3 flex flex-wrap items-center justify-between gap-2"
               >
                 <div class="text-xs">
                   <span class="font-medium text-[#111827] inline-flex items-center gap-1.5">
-                    <Receipt class="w-3.5 h-3.5 text-[#0F5C54]" />
+                    <Receipt class="w-3.5 h-3.5 text-[#18181B]" />
                     <span>
                       {{
                         workerDeal.paymentConfirmedByEmployer && workerDeal.paymentConfirmedByWorker
@@ -851,7 +851,7 @@ function submitReport() {
                 <button
                   v-if="!workerDeal.paymentConfirmedByEmployer"
                   type="button"
-                  class="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#0F5C54] bg-[#F0F7F6] text-[#0F5C54] text-xs font-medium transition-colors"
+                  class="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#18181B] bg-[#F0F7F6] text-[#18181B] text-xs font-medium transition-colors"
                   @click="confirmCashPayment(workerDeal.id, 'employer')"
                 >
                   Konfirmasi Bayar Tunai
@@ -862,7 +862,7 @@ function submitReport() {
               <button
                 v-if="workerDeal.status === 'accepted' || workerDeal.status === 'in_progress'"
                 type="button"
-                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors"
                 @click="openReviewModal(workerDeal)"
               >
                 <CheckCircle2 class="w-4 h-4 shrink-0" />
@@ -872,7 +872,7 @@ function submitReport() {
               <button
                 v-if="workerDeal.status === 'accepted'"
                 type="button"
-                class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#6B7280] hover:text-red-600 text-xs font-medium flex items-center justify-center transition-colors"
+                class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#6B7280] hover:text-red-600 text-xs font-medium flex items-center justify-center transition-colors"
                 @click="openCancelModal(workerDeal)"
               >
                 Batalkan Kesepakatan
@@ -882,11 +882,11 @@ function submitReport() {
               <template v-else-if="workerDeal.status === 'completed'">
                 <div
                   v-if="workerDeal.review"
-                  class="rounded-lg bg-white border border-[#E5E7EB] p-3 space-y-2"
+                  class="rounded-lg bg-white border border-[#E4E4E7] p-3 space-y-2"
                 >
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5C54] tabular-nums">
-                      <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#18181B] tabular-nums">
+                      <Star class="w-3.5 h-3.5 fill-[#18181B] text-[#18181B]" />
                       <span>Rating {{ workerDeal.review.rating }}.0 / 5.0 • Selesai • Lunas</span>
                     </span>
                     <span class="text-[11px] text-[#6B7280] tabular-nums">
@@ -900,7 +900,7 @@ function submitReport() {
                     <span
                       v-for="tag in workerDeal.review.tags"
                       :key="tag"
-                      class="px-2 py-0.5 rounded-md bg-[#F8F8F6] border border-[#E5E7EB] text-[11px] font-medium text-[#0F5C54]"
+                      class="px-2 py-0.5 rounded-md bg-[#F5F4F0] border border-[#E4E4E7] text-[11px] font-medium text-[#18181B]"
                     >
                       {{ tag }}
                     </span>
@@ -909,10 +909,10 @@ function submitReport() {
 
                 <button
                   type="button"
-                  class="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+                  class="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
                   @click="handleRecallWorker(myJob, workerDeal)"
                 >
-                  <RotateCw class="w-3.5 h-3.5 text-[#0F5C54] shrink-0" />
+                  <RotateCw class="w-3.5 h-3.5 text-[#18181B] shrink-0" />
                   <span>Panggil Lagi</span>
                 </button>
               </template>
@@ -922,17 +922,17 @@ function submitReport() {
           <!-- Sub-bagian Pelamar Menunggu Seleksi -->
           <div
             v-if="getPendingDealsForPostedJob(myJob.id).length > 0"
-            class="space-y-3 pt-2 border-t border-dashed border-[#E5E7EB]"
+            class="space-y-3 pt-2 border-t border-dashed border-[#E4E4E7]"
           >
             <div class="text-xs font-semibold text-[#111827] flex items-center justify-between gap-2">
               <span>Pelamar Menunggu Seleksi</span>
-              <span class="text-[#0F5C54] tabular-nums">{{ getPendingDealsForPostedJob(myJob.id).length }} pelamar</span>
+              <span class="text-[#18181B] tabular-nums">{{ getPendingDealsForPostedJob(myJob.id).length }} pelamar</span>
             </div>
 
             <div
               v-for="applicant in getPendingDealsForPostedJob(myJob.id)"
               :key="applicant.id"
-              class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-2.5"
+              class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-2.5"
             >
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -942,7 +942,7 @@ function submitReport() {
                     </span>
                     <span
                       v-if="applicant.workerKtpStatus === 'verified'"
-                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0F7F6] border border-[#0F5C54]/30 text-[11px] font-medium text-[#0F5C54]"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0F7F6] border border-[#18181B]/30 text-[11px] font-medium text-[#18181B]"
                     >
                       <ShieldCheck class="w-3 h-3" />
                       <span>KTP Terverifikasi</span>
@@ -950,7 +950,7 @@ function submitReport() {
                   </div>
                   <div class="text-xs text-[#6B7280] mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
                     <span class="inline-flex items-center gap-1 text-[#111827] font-medium">
-                      <Star class="w-3.5 h-3.5 fill-[#0F5C54] text-[#0F5C54]" />
+                      <Star class="w-3.5 h-3.5 fill-[#18181B] text-[#18181B]" />
                       <span>{{ applicant.workerAvgRating }}</span>
                     </span>
                     <span>•</span>
@@ -961,21 +961,21 @@ function submitReport() {
                 </div>
               </div>
 
-              <p class="text-xs text-[#111827] bg-white border border-[#E5E7EB] rounded-lg px-3 py-2">
+              <p class="text-xs text-[#111827] bg-white border border-[#E4E4E7] rounded-lg px-3 py-2">
                 "{{ applicant.workerNote }}"
               </p>
 
               <div class="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  class="min-h-[44px] px-3 py-2 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-xs font-medium transition-colors"
+                  class="min-h-[44px] px-3 py-2 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-xs font-medium transition-colors"
                   @click="acceptApplicant(applicant.id)"
                 >
                   Terima
                 </button>
                 <button
                   type="button"
-                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium transition-colors"
+                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] text-xs font-medium transition-colors"
                   @click="rejectApplicant(applicant.id)"
                 >
                   Tolak
@@ -986,9 +986,9 @@ function submitReport() {
 
           <NuxtLink
             :to="`/jobs/${myJob.id}`"
-            class="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+            class="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
           >
-            <Briefcase class="w-4 h-4 text-[#0F5C54]" />
+            <Briefcase class="w-4 h-4 text-[#18181B]" />
             <span>Lihat Detail & Pelamar Lowongan</span>
           </NuxtLink>
         </article>
@@ -996,14 +996,14 @@ function submitReport() {
 
       <div
         v-else
-        class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center space-y-3"
+        class="rounded-xl bg-white border border-[#E4E4E7] p-8 text-center space-y-3"
       >
         <p class="text-sm font-medium text-[#111827]">
           Anda belum menawarkan pekerjaan harian.
         </p>
         <button
           type="button"
-          class="min-h-[44px] px-4 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium"
+          class="min-h-[44px] px-4 py-2 rounded-lg bg-[#18181B] text-white text-xs font-medium"
           @click="openCreateJobModal"
         >
           Tawarkan Kerja Sekarang
@@ -1021,8 +1021,8 @@ function submitReport() {
         aria-labelledby="pin-modal-title"
         @click.self="pinModalDeal = null"
       >
-        <div class="w-full max-h-[92dvh] md:max-w-md md:rounded-2xl bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+        <div class="w-full max-h-[92dvh] md:max-w-md md:rounded-2xl bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -1035,7 +1035,7 @@ function submitReport() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F5F4F0]"
                 aria-label="Tutup modal PIN"
                 @click="pinModalDeal = null"
               >
@@ -1046,7 +1046,7 @@ function submitReport() {
 
           <form
             id="pin-checkin-form"
-            class="px-4 sm:px-6 py-4 space-y-4 bg-[#F8F8F6]"
+            class="px-4 sm:px-6 py-4 space-y-4 bg-[#F5F4F0]"
             @submit.prevent="submitPinCheckIn"
           >
             <div
@@ -1057,7 +1057,7 @@ function submitReport() {
               {{ pinError }}
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-3">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 space-y-3">
               <div>
                 <label for="checkin-pin-input" class="block text-sm font-medium text-[#111827] mb-1.5">
                   PIN Kehadiran
@@ -1069,7 +1069,7 @@ function submitReport() {
                   inputmode="numeric"
                   maxlength="4"
                   placeholder="0000"
-                  class="w-full min-h-[48px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-center text-lg font-semibold tracking-[0.5em] text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition tabular-nums"
+                  class="w-full min-h-[48px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-center text-lg font-semibold tracking-[0.5em] text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition tabular-nums"
                 >
                 <p class="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
                   Minta 4 digit PIN dari pemberi kerja saat Anda tiba di lokasi.
@@ -1078,18 +1078,18 @@ function submitReport() {
 
               <div
                 v-if="isDemoMode"
-                class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#6B7280] tabular-nums"
+                class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] px-3 py-2 text-[11px] text-[#6B7280] tabular-nums"
               >
-                Petunjuk Demo: PIN untuk kesepakatan ini adalah <span class="font-semibold text-[#0F5C54]">{{ pinModalDeal.checkinPin }}</span>.
+                Petunjuk Demo: PIN untuk kesepakatan ini adalah <span class="font-semibold text-[#18181B]">{{ pinModalDeal.checkinPin }}</span>.
               </div>
             </div>
           </form>
 
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white shrink-0">
             <button
               type="submit"
               form="pin-checkin-form"
-              class="w-full min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+              class="w-full min-h-[44px] rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
             >
               Verifikasi PIN & Check-In
             </button>
@@ -1107,9 +1107,9 @@ function submitReport() {
         aria-modal="true"
         @click.self="reviewModalDeal = null"
       >
-        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden">
           <!-- Header Sticky -->
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -1122,7 +1122,7 @@ function submitReport() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F5F4F0]"
                 aria-label="Tutup modal ulasan"
                 @click="reviewModalDeal = null"
               >
@@ -1132,8 +1132,8 @@ function submitReport() {
           </div>
 
           <!-- Body Scrollable -->
-          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1">
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F5F4F0] flex-1">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div>
                 <label class="block text-sm font-medium text-[#111827] mb-1.5">
                   {{ isEmployerReviewingWorker ? 'Rating Pekerja (1–5 Bintang)' : 'Nilai Pengalaman Kerja (1–5 Bintang)' }}
@@ -1146,14 +1146,14 @@ function submitReport() {
                     class="min-w-[44px] min-h-[44px] rounded-lg border flex items-center justify-center transition-colors"
                     :class="
                       star <= reviewRating
-                        ? 'bg-[#F0F7F6] border-[#0F5C54]'
-                        : 'bg-white border-[#E5E7EB]'
+                        ? 'bg-[#F0F7F6] border-[#18181B]'
+                        : 'bg-white border-[#E4E4E7]'
                     "
                     @click="reviewRating = star"
                   >
                     <Star
                       class="w-5 h-5"
-                      :class="star <= reviewRating ? 'fill-[#0F5C54] text-[#0F5C54]' : 'text-gray-300'"
+                      :class="star <= reviewRating ? 'fill-[#18181B] text-[#18181B]' : 'text-gray-300'"
                     />
                   </button>
                 </div>
@@ -1171,8 +1171,8 @@ function submitReport() {
                     class="min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium transition-colors"
                     :class="
                       reviewTags.includes(tag)
-                        ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                        : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                        ? 'bg-[#18181B] border-[#18181B] text-white'
+                        : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
                     "
                     @click="toggleReviewTag(tag)"
                   >
@@ -1194,17 +1194,17 @@ function submitReport() {
                       ? 'Contoh: Pengecatan rapi, datang tepat waktu, dan alat dikembalikan bersih.'
                       : 'Contoh: Pembayaran lancar sesuai kesepakatan dan tuan rumah ramah.'
                   "
-                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 />
               </div>
             </div>
           </div>
 
           <!-- Footer Sticky -->
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white shrink-0">
             <button
               type="button"
-              class="w-full min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+              class="w-full min-h-[44px] rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
               @click="submitReview"
             >
               {{ isEmployerReviewingWorker ? 'Konfirmasi Selesai & Kirim Ulasan' : 'Simpan & Selesaikan Pekerjaan' }}
@@ -1223,9 +1223,9 @@ function submitReport() {
         aria-modal="true"
         @click.self="reportModalDeal = null"
       >
-        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+        <div class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden">
           <!-- Header Sticky -->
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -1238,7 +1238,7 @@ function submitReport() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F5F4F0]"
                 aria-label="Tutup modal laporan"
                 @click="reportModalDeal = null"
               >
@@ -1248,7 +1248,7 @@ function submitReport() {
           </div>
 
           <!-- Body Scrollable -->
-          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1">
+          <div class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F5F4F0] flex-1">
             <div
               v-if="reportError"
               role="alert"
@@ -1257,7 +1257,7 @@ function submitReport() {
               {{ reportError }}
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div>
                 <label for="rep-deal-reason" class="block text-sm font-medium text-[#111827] mb-1.5">
                   Jenis Masalah
@@ -1265,7 +1265,7 @@ function submitReport() {
                 <select
                   id="rep-deal-reason"
                   v-model="reportReason"
-                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 >
                   <option
                     v-for="reason in REPORT_REASON_OPTIONS"
@@ -1286,7 +1286,7 @@ function submitReport() {
                   v-model="reportChronology"
                   rows="3"
                   placeholder="Jelaskan urutan kejadian, jam, dan kendala yang dialami..."
-                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 />
                 <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
                   Minimal 8 karakter agar Admin dapat memverifikasi kronologi.
@@ -1296,7 +1296,7 @@ function submitReport() {
           </div>
 
           <!-- Footer Sticky -->
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white shrink-0">
             <button
               type="button"
               class="w-full min-h-[44px] rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium text-sm transition-colors"
@@ -1319,8 +1319,8 @@ function submitReport() {
         aria-labelledby="cancel-deal-title"
         @click.self="cancelModalDeal = null"
       >
-        <div class="w-full max-h-[92dvh] md:max-w-lg md:rounded-2xl bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+        <div class="w-full max-h-[92dvh] md:max-w-lg md:rounded-2xl bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -1333,7 +1333,7 @@ function submitReport() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F5F4F0]"
                 aria-label="Tutup modal pembatalan"
                 @click="cancelModalDeal = null"
               >
@@ -1344,7 +1344,7 @@ function submitReport() {
 
           <form
             id="cancel-deal-form"
-            class="px-4 sm:px-6 py-4 space-y-4 bg-[#F8F8F6]"
+            class="px-4 sm:px-6 py-4 space-y-4 bg-[#F5F4F0]"
             @submit.prevent="submitCancelDeal"
           >
             <div
@@ -1355,7 +1355,7 @@ function submitReport() {
               {{ cancelError }}
             </div>
 
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-2">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 space-y-2">
               <label for="cancel-reason-input" class="block text-sm font-medium text-[#111827] mb-1.5">
                 Alasan Pembatalan
               </label>
@@ -1364,7 +1364,7 @@ function submitReport() {
                 v-model="cancelReason"
                 rows="3"
                 placeholder="Contoh: Ada keperluan mendadak di keluarga, mohon maaf belum bisa hadir."
-                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
               />
               <p class="text-xs text-[#6B7280] leading-relaxed">
                 Alasan pembatalan wajib diisi (minimal 3 karakter).
@@ -1372,10 +1372,10 @@ function submitReport() {
             </div>
           </form>
 
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end shrink-0">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end shrink-0">
             <button
               type="button"
-              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-sm font-medium text-[#111827]"
+              class="min-h-[44px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-sm font-medium text-[#111827]"
               @click="cancelModalDeal = null"
             >
               Kembali

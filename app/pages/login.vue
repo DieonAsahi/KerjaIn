@@ -31,28 +31,37 @@ function markGuideSeen() {
 </script>
 
 <template>
-  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
-    <!-- Sisi Kiri: Panel Solid Deep Teal (Desktop) -->
-    <section class="hidden lg:flex lg:flex-col lg:justify-between bg-[#0F5C54] text-white min-h-screen p-12">
+  <div class="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 bg-white">
+    <!-- Sisi Kiri: Panel Gelap Industrial Craft (Desktop) -->
+    <section class="hidden lg:flex lg:col-span-5 lg:flex-col lg:justify-between bg-[#18181B] text-white min-h-[100dvh] p-10 xl:p-12 border-r border-[#27272A]">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-[#D95D24] flex items-center justify-center shrink-0">
           <MapPin class="w-5 h-5 text-white" stroke-width="2" />
         </div>
-        <span class="text-xl font-semibold tracking-tight text-white">
+        <span class="text-lg font-semibold tracking-tight text-white">
           KerjaIn
         </span>
       </div>
 
-      <div class="space-y-4 max-w-md">
-        <h2 class="text-3xl font-semibold leading-snug text-white">
+      <div class="space-y-6 max-w-md">
+        <h2 class="text-2xl font-semibold leading-snug text-white">
           Pekerjaan harian terdekat, langsung dari sekitar Anda.
         </h2>
-        <p class="text-sm font-normal text-white/80 leading-relaxed">
-          Hubungkan warga dan pelaku usaha dengan tenaga kerja harian terpercaya di kelurahan yang sama secara cepat, transparan, dan aman.
-        </p>
+        <div class="rounded-lg border border-[#27272A] bg-[#27272A]/50 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[#A1A1AA]">
+            <span>UPAH TRANSPARAN</span>
+            <span class="text-[#D95D24] font-medium">TANPA POTONGAN</span>
+          </div>
+          <p class="text-sm font-semibold text-white">
+            Rp 150.000/hari · Radius 2 km
+          </p>
+          <p class="text-xs text-[#D4D4D8]">
+            Kesepakatan terkunci dengan PIN kehadiran 4-digit di lokasi.
+          </p>
+        </div>
       </div>
 
-      <div class="text-xs font-normal text-white/60">
+      <div class="text-xs font-normal text-[#A1A1AA]">
         © 2026 KerjaIn
       </div>
     </section>
@@ -62,10 +71,10 @@ function markGuideSeen() {
       <div class="w-full max-w-md space-y-6">
         <!-- Logo Ringkas di Mobile -->
         <div class="flex items-center gap-2 lg:hidden">
-          <div class="w-8 h-8 rounded-lg bg-[#0F5C54] flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-[#18181B] flex items-center justify-center shrink-0">
             <MapPin class="w-4 h-4 text-white" stroke-width="2" />
           </div>
-          <span class="text-lg font-semibold text-[#0F5C54]">
+          <span class="text-lg font-semibold text-[#18181B]">
             KerjaIn
           </span>
         </div>
@@ -90,7 +99,7 @@ function markGuideSeen() {
               type="text"
               autocomplete="username"
               placeholder="budi.santoso@gmail.com"
-              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
             >
           </div>
 
@@ -105,7 +114,7 @@ function markGuideSeen() {
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
                 placeholder="Masukkan password"
-                class="w-full min-h-[44px] pl-3.5 pr-12 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                class="w-full min-h-[44px] pl-3.5 pr-12 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
               >
               <button
                 type="button"
@@ -121,7 +130,7 @@ function markGuideSeen() {
 
           <button
             type="submit"
-            class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+            class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
           >
             Masuk
           </button>
@@ -129,15 +138,15 @@ function markGuideSeen() {
 
         <!-- Pemisah Garis Tipis -->
         <div class="relative flex items-center">
-          <div class="flex-grow border-t border-[#E5E7EB]" />
+          <div class="flex-grow border-t border-[#E4E4E7]" />
           <span class="px-3 text-xs font-normal text-[#6B7280]">atau</span>
-          <div class="flex-grow border-t border-[#E5E7EB]" />
+          <div class="flex-grow border-t border-[#E4E4E7]" />
         </div>
 
         <!-- Tombol Google -->
         <button
           type="button"
-          class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-white border border-[#E5E7EB] hover:bg-[#F8F8F6] text-[#111827] font-medium text-sm flex items-center justify-center gap-2.5 transition-colors"
+          class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-white border border-[#E4E4E7] hover:bg-[#F5F4F0] text-[#111827] font-medium text-sm flex items-center justify-center gap-2.5 transition-colors"
           @click="handleGoogleLogin"
         >
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -165,23 +174,23 @@ function markGuideSeen() {
           Belum punya akun?
           <NuxtLink
             to="/register"
-            class="font-medium text-[#0F5C54] hover:underline"
+            class="font-medium text-[#18181B] hover:underline"
           >
             Daftar sekarang
           </NuxtLink>
         </p>
 
-        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 border-t border-[#E5E7EB]">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 border-t border-[#E4E4E7]">
           <NuxtLink
             to="/welcome"
-            class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
+            class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#6B7280] hover:text-[#18181B] transition-colors"
           >
             Lihat Panduan Awal
           </NuxtLink>
           <NuxtLink
             to="/beranda"
             @click="markGuideSeen"
-            class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#0F5C54] hover:underline transition-colors"
+            class="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#18181B] hover:underline transition-colors"
           >
             Masuk Tanpa Login (Pratinjau)
           </NuxtLink>

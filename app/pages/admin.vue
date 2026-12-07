@@ -63,7 +63,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
     <div>
       <NuxtLink
         to="/profil"
-        class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+        class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E4E4E7] hover:bg-[#F5F4F0] text-[#111827] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
       >
         <ArrowLeft class="w-4 h-4" />
         <span>Kembali ke Profil</span>
@@ -72,7 +72,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
 
     <div>
       <h1 class="text-lg sm:text-xl font-semibold text-[#111827] flex items-center gap-2">
-        <ShieldAlert class="w-5 h-5 text-[#0F5C54]" />
+        <ShieldAlert class="w-5 h-5 text-[#18181B]" />
         <span>Panel Moderasi Admin KerjaIn</span>
       </h1>
       <p class="text-xs sm:text-sm font-normal text-[#6B7280] mt-0.5">
@@ -84,7 +84,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
     <div
       role="tablist"
       aria-label="Tab Panel Admin"
-      class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F8F8F6] border border-[#E5E7EB] max-w-xl"
+      class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F5F4F0] border border-[#E4E4E7] max-w-xl"
     >
       <button
         type="button"
@@ -93,7 +93,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
         class="min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm transition-colors"
         :class="
           activeTab === 'moderasi'
-            ? 'bg-white border border-[#E5E7EB] text-[#111827] font-semibold'
+            ? 'bg-white border border-[#E4E4E7] text-[#111827] font-semibold'
             : 'text-[#6B7280] hover:text-[#111827] font-medium'
         "
         @click="activeTab = 'moderasi'"
@@ -108,7 +108,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
         class="min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors"
         :class="
           activeTab === 'laporan_lowongan'
-            ? 'bg-white border border-[#E5E7EB] text-[#111827] font-semibold'
+            ? 'bg-white border border-[#E4E4E7] text-[#111827] font-semibold'
             : 'text-[#6B7280] hover:text-[#111827] font-medium'
         "
         @click="activeTab = 'laporan_lowongan'"
@@ -137,7 +137,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
           <article
             v-for="rep in reports"
             :key="rep.id"
-            class="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-3"
+            class="rounded-xl bg-white border border-[#E4E4E7] p-4 space-y-3"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-[#111827]">
@@ -147,7 +147,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
                 class="px-2.5 py-0.5 rounded-md text-[11px] font-medium border"
                 :class="
                   rep.status === 'resolved'
-                    ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+                    ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
                     : 'bg-red-50 border-red-200 text-red-700'
                 "
               >
@@ -172,13 +172,13 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
               </div>
             </div>
 
-            <p class="text-xs font-normal text-[#111827] bg-[#F8F8F6] border border-[#E5E7EB] rounded-lg p-3">
+            <p class="text-xs font-normal text-[#111827] bg-[#F5F4F0] border border-[#E4E4E7] rounded-lg p-3">
               "{{ rep.chronology }}"
             </p>
 
             <div
               v-if="rep.adminActionNote"
-              class="text-[11px] font-medium text-[#0F5C54] bg-[#F0F7F6] border border-[#E5E7EB] rounded-lg px-3 py-2"
+              class="text-[11px] font-medium text-[#18181B] bg-[#F0F7F6] border border-[#E4E4E7] rounded-lg px-3 py-2"
             >
               Catatan Admin: {{ rep.adminActionNote }}
             </div>
@@ -187,7 +187,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
               <textarea
                 :value="getWarningDraft(rep.id, rep.reportedUserName)"
                 rows="2"
-                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 @input="warningDrafts[rep.id] = ($event.target as HTMLTextAreaElement).value"
               />
               <div class="grid grid-cols-2 gap-2">
@@ -201,7 +201,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
                 </button>
                 <button
                   type="button"
-                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#0F5C54] bg-[#F0F7F6] text-[#0F5C54] text-xs font-medium flex items-center justify-center gap-1.5"
+                  class="min-h-[44px] px-3 py-2 rounded-lg border border-[#18181B] bg-[#F0F7F6] text-[#18181B] text-xs font-medium flex items-center justify-center gap-1.5"
                   @click="adminResolveReport(rep.id)"
                 >
                   <CheckCircle2 class="w-3.5 h-3.5 shrink-0" />
@@ -214,7 +214,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
 
         <button
           type="button"
-          class="w-full min-h-[44px] rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-xs font-medium text-[#0F5C54] transition-colors"
+          class="w-full min-h-[44px] rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-xs font-medium text-[#18181B] transition-colors"
           @click="router.push('/obrolan')"
         >
           Lihat Pesan Teguran di Tab Obrolan →
@@ -228,7 +228,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
         </h2>
 
         <!-- Akun Pengguna Aktif -->
-        <div class="rounded-xl bg-white border border-[#E5E7EB] p-4 flex items-center justify-between gap-3">
+        <div class="rounded-xl bg-white border border-[#E4E4E7] p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-sm font-semibold text-[#111827]">
               {{ currentUser.name }} (Anda)
@@ -240,14 +240,14 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
           <button
             v-if="currentUser.ktpStatus !== 'verified'"
             type="button"
-            class="min-h-[44px] px-3.5 py-2 rounded-lg bg-[#0F5C54] text-white text-xs font-medium shrink-0"
+            class="min-h-[44px] px-3.5 py-2 rounded-lg bg-[#18181B] text-white text-xs font-medium shrink-0"
             @click="adminApproveKtp(currentUser.id)"
           >
             Setujui KTP
           </button>
           <span
             v-else
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#F0F7F6] text-[#0F5C54] text-xs font-medium shrink-0"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#F0F7F6] text-[#18181B] text-xs font-medium shrink-0"
           >
             <ShieldCheck class="w-3.5 h-3.5" />
             Terverifikasi
@@ -258,7 +258,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
         <div
           v-for="usr in communityUsers"
           :key="usr.id"
-          class="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-2.5"
+          class="rounded-xl bg-white border border-[#E4E4E7] p-4 space-y-2.5"
         >
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -273,7 +273,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
               class="px-2.5 py-0.5 rounded-md text-[11px] font-medium border"
               :class="
                 usr.accountStatus === 'active'
-                  ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
+                  ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
                   : 'bg-red-50 border-red-200 text-red-700'
               "
             >
@@ -287,8 +287,8 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
               class="min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors"
               :class="
                 usr.ktpStatus === 'verified'
-                  ? 'bg-[#F0F7F6] border-[#E5E7EB] text-[#0F5C54]'
-                  : 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                  ? 'bg-[#F0F7F6] border-[#E4E4E7] text-[#18181B]'
+                  : 'bg-[#18181B] border-[#18181B] text-white'
               "
               :disabled="usr.ktpStatus === 'verified'"
               @click="adminApproveKtp(usr.id)"
@@ -303,7 +303,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
               :class="
                 usr.accountStatus === 'active'
                   ? 'bg-white border-red-200 text-red-700 hover:bg-red-50'
-                  : 'bg-[#0F5C54] border-[#0F5C54] text-white'
+                  : 'bg-[#18181B] border-[#18181B] text-white'
               "
               @click="adminToggleAccountStatus(usr.id)"
             >
@@ -324,7 +324,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-[#111827] flex items-center gap-1.5">
-          <Flag class="w-4 h-4 text-[#0F5C54]" />
+          <Flag class="w-4 h-4 text-[#18181B]" />
           <span>Laporan Lowongan Masuk ({{ jobReports.length }})</span>
         </h2>
         <span class="text-xs text-[#6B7280]">
@@ -336,7 +336,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
         <article
           v-for="jrep in jobReports"
           :key="jrep.id"
-          class="rounded-xl bg-white border border-[#E5E7EB] p-5 space-y-3"
+          class="rounded-xl bg-white border border-[#E4E4E7] p-5 space-y-3"
         >
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
@@ -358,7 +358,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
                 jrep.status === 'taken_down'
                   ? 'bg-red-50 border-red-200 text-red-700'
                   : jrep.status === 'dismissed'
-                    ? 'bg-[#F8F8F6] border-[#E5E7EB] text-[#6B7280]'
+                    ? 'bg-[#F5F4F0] border-[#E4E4E7] text-[#6B7280]'
                     : 'bg-red-50 border-red-200 text-red-700'
               "
             >
@@ -372,7 +372,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
             </span>
           </div>
 
-          <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-1">
+          <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-1">
             <div class="text-xs font-semibold text-red-700 flex items-center gap-1.5">
               <AlertTriangle class="w-3.5 h-3.5 shrink-0" />
               <span>{{ jrep.reason }}</span>
@@ -387,7 +387,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
 
           <div
             v-if="jrep.adminActionNote"
-            class="text-[11px] font-medium text-[#0F5C54] bg-[#F0F7F6] border border-[#E5E7EB] rounded-lg px-3 py-2"
+            class="text-[11px] font-medium text-[#18181B] bg-[#F0F7F6] border border-[#E4E4E7] rounded-lg px-3 py-2"
           >
             {{ jrep.adminActionNote }}
           </div>
@@ -404,7 +404,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
 
             <button
               type="button"
-              class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#111827] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+              class="min-h-[44px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-[#111827] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
               @click="adminDismissJobReport(jrep.id)"
             >
               <CheckCircle2 class="w-3.5 h-3.5 shrink-0 text-[#6B7280]" />
@@ -416,7 +416,7 @@ function sendWarningAndOpenChat(reportId: string, targetName: string) {
 
       <div
         v-else
-        class="rounded-xl bg-white border border-[#E5E7EB] p-8 text-center text-xs text-[#6B7280]"
+        class="rounded-xl bg-white border border-[#E4E4E7] p-8 text-center text-xs text-[#6B7280]"
       >
         Belum ada laporan lowongan masuk.
       </div>

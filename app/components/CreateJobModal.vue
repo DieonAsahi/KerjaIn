@@ -171,10 +171,10 @@ function handleSubmit() {
         @click.self="closeCreateJobModal"
       >
         <div
-          class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E5E7EB] flex flex-col overflow-hidden"
+          class="w-full max-h-[92dvh] md:max-w-2xl md:rounded-2xl md:max-h-[88vh] bg-white rounded-t-2xl border border-[#E4E4E7] flex flex-col overflow-hidden"
         >
           <!-- Header Sticky -->
-          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
             <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2 md:hidden" />
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -190,7 +190,7 @@ function handleSubmit() {
               </div>
               <button
                 type="button"
-                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F8F8F6] shrink-0"
+                class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F5F4F0] shrink-0"
                 aria-label="Tutup form tawarkan kerja"
                 @click="closeCreateJobModal"
               >
@@ -202,7 +202,7 @@ function handleSubmit() {
           <!-- Body Scrollable -->
           <form
             id="create-job-form"
-            class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F8F8F6] flex-1"
+            class="px-4 sm:px-6 py-4 overflow-y-auto space-y-4 bg-[#F5F4F0] flex-1"
             @submit.prevent="handleSubmit"
           >
             <div
@@ -214,7 +214,7 @@ function handleSubmit() {
             </div>
 
             <!-- Info Pekerjaan -->
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div>
                 <label for="cj-title" class="block text-sm font-medium text-[#111827] mb-1.5">
                   Judul Pekerjaan
@@ -224,7 +224,7 @@ function handleSubmit() {
                   v-model="title"
                   type="text"
                   placeholder="Contoh: Bantu Angkat Lemari & Bersih Teras"
-                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 >
               </div>
 
@@ -236,7 +236,7 @@ function handleSubmit() {
                   <select
                     id="cj-category"
                     v-model="category"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                   >
                     <option
                       v-for="cat in SKILL_CATEGORIES"
@@ -262,8 +262,8 @@ function handleSubmit() {
                       class="min-h-[44px] px-2 py-2 rounded-lg border text-xs font-medium transition-colors"
                       :class="
                         wageUnit === opt.value
-                          ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                          : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                          ? 'bg-[#18181B] border-[#18181B] text-white'
+                          : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
                       "
                       @click="wageUnit = opt.value"
                     >
@@ -282,13 +282,13 @@ function handleSubmit() {
                   v-model="description"
                   rows="3"
                   placeholder="Jelaskan tugas utama, perkiraan beban, dan apakah alat sudah tersedia..."
-                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 />
               </div>
             </div>
 
             <!-- Lokasi & Jadwal -->
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label for="cj-area" class="block text-sm font-medium text-[#111827] mb-1.5">
@@ -297,7 +297,7 @@ function handleSubmit() {
                   <select
                     id="cj-area"
                     v-model="selectedArea"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                   >
                     <option
                       v-for="preset in AREA_PRESETS"
@@ -316,7 +316,7 @@ function handleSubmit() {
                   <select
                     id="cj-workers"
                     v-model.number="workersNeeded"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                   >
                     <option :value="1">1 orang</option>
                     <option :value="2">2 orang</option>
@@ -331,7 +331,7 @@ function handleSubmit() {
                   <label for="cj-address" class="block text-sm font-medium text-[#111827]">
                     Alamat Presisi / Patokan Rumah
                   </label>
-                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F5C54]">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#18181B]">
                     <ShieldCheck class="w-3.5 h-3.5" />
                     Terkunci Hingga Deal
                   </span>
@@ -341,10 +341,10 @@ function handleSubmit() {
                   v-model="exactAddress"
                   type="text"
                   placeholder="Contoh: Jl. Bantul Km 5, Gang Mawar No. 4 (Pagar Coklat)"
-                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                  class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 >
                 <p class="text-xs text-[#6B7280] mt-1 leading-relaxed flex items-center gap-1">
-                  <MapPin class="w-3.5 h-3.5 text-[#0F5C54] shrink-0" />
+                  <MapPin class="w-3.5 h-3.5 text-[#18181B] shrink-0" />
                   <span>Alamat lengkap hanya dibuka setelah kesepakatan kerja terkunci.</span>
                 </p>
               </div>
@@ -357,7 +357,7 @@ function handleSubmit() {
                   <select
                     id="cj-date"
                     v-model="workDateLabel"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                   >
                     <option value="Hari ini">Hari ini</option>
                     <option value="Besok">Besok</option>
@@ -374,7 +374,7 @@ function handleSubmit() {
                   <select
                     id="cj-time"
                     v-model="workTimeLabel"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                   >
                     <option value="07.00 WIB">07.00 WIB</option>
                     <option value="07.30 WIB">07.30 WIB</option>
@@ -388,7 +388,7 @@ function handleSubmit() {
             </div>
 
             <!-- Upah, Estimasi Durasi & Perjanjian Kerja -->
-            <div class="bg-white rounded-xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+            <div class="bg-white rounded-xl border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label for="cj-wage" class="block text-sm font-medium text-[#111827] mb-1.5">
@@ -405,7 +405,7 @@ function handleSubmit() {
                     :class="
                       isWageBelowMinimum
                         ? 'border-red-300 text-red-700 focus:border-red-500 focus:ring-red-200'
-                        : 'border-[#E5E7EB] text-[#0F5C54] focus:border-[#0F5C54] focus:ring-[#0F5C54]/15'
+                        : 'border-[#E4E4E7] text-[#18181B] focus:border-[#18181B] focus:ring-[#18181B]/15'
                     "
                   >
                   <p
@@ -427,7 +427,7 @@ function handleSubmit() {
                   <select
                     id="cj-duration"
                     v-model.number="durationHours"
-                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                    class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                   >
                     <option :value="2">2 Jam</option>
                     <option :value="3">3 Jam</option>
@@ -443,10 +443,10 @@ function handleSubmit() {
               </div>
 
               <!-- Panduan Kisaran Upah Wajar -->
-              <div class="rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] p-3.5 space-y-2">
+              <div class="rounded-lg bg-[#F5F4F0] border border-[#E4E4E7] p-3.5 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="text-xs font-semibold text-[#0F5C54]">
+                    <span class="text-xs font-semibold text-[#18181B]">
                       Kisaran Upah Wajar Indonesia
                     </span>
                     <div class="text-sm font-semibold text-[#111827] mt-0.5 tabular-nums">
@@ -456,24 +456,24 @@ function handleSubmit() {
                   </div>
                   <button
                     type="button"
-                    class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#0F5C54] text-[#0F5C54] text-xs font-medium shrink-0 transition-colors"
+                    class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#E4E4E7] hover:border-[#18181B] text-[#18181B] text-xs font-medium shrink-0 transition-colors"
                     @click="wagePerPerson = wageGuide.suggested"
                   >
                     Pakai {{ formatRupiah(wageGuide.suggested) }}
                   </button>
                 </div>
                 <p class="text-xs text-[#6B7280] leading-relaxed flex items-start gap-1.5">
-                  <Info class="w-3.5 h-3.5 text-[#0F5C54] shrink-0 mt-0.5" />
+                  <Info class="w-3.5 h-3.5 text-[#18181B] shrink-0 mt-0.5" />
                   <span>{{ wageGuide.note }}</span>
                 </p>
               </div>
 
               <!-- Checkbox Buka Diskusi Upah -->
-              <label class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] flex items-center gap-3 cursor-pointer transition-colors">
+              <label class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] flex items-center gap-3 cursor-pointer transition-colors">
                 <input
                   v-model="isNegotiable"
                   type="checkbox"
-                  class="w-4 h-4 rounded border-[#E5E7EB] text-[#0F5C54] focus:ring-[#0F5C54]"
+                  class="w-4 h-4 rounded border-[#E4E4E7] text-[#18181B] focus:ring-[#18181B]"
                 >
                 <span class="text-sm font-medium text-[#111827]">
                   Buka diskusi upah di obrolan
@@ -493,8 +493,8 @@ function handleSubmit() {
                     class="min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                     :class="
                       selectedTerms.includes(term)
-                        ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                        : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                        ? 'bg-[#18181B] border-[#18181B] text-white'
+                        : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
                     "
                     @click="toggleTerm(term)"
                   >
@@ -514,11 +514,11 @@ function handleSubmit() {
           </form>
 
           <!-- Footer Sticky -->
-          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-white shrink-0">
+          <div class="px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[#E4E4E7] bg-white shrink-0">
             <button
               type="submit"
               form="create-job-form"
-              class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+              class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
             >
               Tayangkan Lowongan Sekarang
             </button>

@@ -110,16 +110,16 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div class="min-h-[100dvh] bg-[#F8F8F6] py-6 px-4 sm:px-6 flex items-center justify-center">
-    <div class="w-full max-w-xl bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-8 space-y-5">
+  <div class="min-h-[100dvh] bg-[#F5F4F0] py-6 px-4 sm:px-6 flex items-center justify-center">
+    <div class="w-full max-w-xl bg-white border border-[#E4E4E7] rounded-2xl p-5 sm:p-8 space-y-5">
       <!-- Header & Progress 2 Langkah -->
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-[#0F5C54] flex items-center justify-center shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-[#18181B] flex items-center justify-center shrink-0">
               <MapPin class="w-3.5 h-3.5 text-white" stroke-width="2" />
             </div>
-            <span class="text-sm font-semibold tracking-tight text-[#0F5C54]">
+            <span class="text-sm font-semibold tracking-tight text-[#18181B]">
               KerjaIn
             </span>
           </div>
@@ -129,10 +129,10 @@ function handleSubmit() {
         </div>
 
         <div class="grid grid-cols-2 gap-1.5" role="progressbar" :aria-valuenow="step" aria-valuemin="1" aria-valuemax="2">
-          <div class="h-1 rounded-full bg-[#0F5C54]" />
+          <div class="h-1 rounded-full bg-[#18181B]" />
           <div
             class="h-1 rounded-full transition-colors duration-200"
-            :class="step === 2 ? 'bg-[#0F5C54]' : 'bg-[#E5E7EB]'"
+            :class="step === 2 ? 'bg-[#18181B]' : 'bg-[#E4E4E7]'"
           />
         </div>
       </div>
@@ -170,7 +170,7 @@ function handleSubmit() {
             type="text"
             autocomplete="name"
             placeholder="Contoh: Budi Santoso"
-            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
           >
         </div>
 
@@ -185,7 +185,7 @@ function handleSubmit() {
             inputmode="numeric"
             autocomplete="tel"
             placeholder="0812xxxxxxxx"
-            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition tabular-nums"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition tabular-nums"
           >
           <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
             Nomor WhatsApp dirahasiakan dan hanya dibuka setelah kesepakatan kerja disetujui.
@@ -194,7 +194,7 @@ function handleSubmit() {
 
         <button
           type="submit"
-          class="w-full min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
+          class="w-full min-h-[44px] px-5 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
         >
           Lanjut Pilih Pekerjaan
         </button>
@@ -222,7 +222,7 @@ function handleSubmit() {
           <select
             id="ob-area"
             v-model="selectedPreset"
-            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#E4E4E7] bg-white text-sm text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
           >
             <option
               v-for="preset in AREA_PRESETS"
@@ -247,8 +247,8 @@ function handleSubmit() {
             class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-3 transition-colors"
             :class="
               isAllAround
-                ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#111827] hover:bg-gray-100'
+                ? 'bg-[#18181B] border-[#18181B] text-white'
+                : 'bg-[#F5F4F0] border-[#E4E4E7] text-[#111827] hover:bg-gray-100'
             "
             @click="toggleAllAround"
           >
@@ -275,8 +275,8 @@ function handleSubmit() {
               class="min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
               :class="
                 isAllAround || selectedSkills.includes(skill)
-                  ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
-                  : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                  ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
+                  : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
               "
               @click="toggleSkill(skill)"
             >
@@ -301,8 +301,8 @@ function handleSubmit() {
               class="min-h-[44px] rounded-lg border text-xs sm:text-sm font-medium transition-colors tabular-nums"
               :class="
                 workRadiusKm === km
-                  ? 'bg-[#0F5C54] border-[#0F5C54] text-white'
-                  : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                  ? 'bg-[#18181B] border-[#18181B] text-white'
+                  : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
               "
               @click="workRadiusKm = km"
             >
@@ -318,14 +318,14 @@ function handleSubmit() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
           <button
             type="button"
-            class="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-sm font-medium text-[#111827] transition-colors"
+            class="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F5F4F0] text-sm font-medium text-[#111827] transition-colors"
             @click="backToStep1"
           >
             Kembali
           </button>
           <button
             type="submit"
-            class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
+            class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-sm font-medium transition-colors"
           >
             Cari Kerja Sekarang
           </button>

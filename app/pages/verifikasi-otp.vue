@@ -95,7 +95,7 @@ function handleResend() {
 <template>
   <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
     <!-- Sisi Kiri: Panel Solid Deep Teal (Desktop) -->
-    <section class="hidden lg:flex lg:flex-col lg:justify-between bg-[#0F5C54] text-white min-h-screen p-12">
+    <section class="hidden lg:flex lg:flex-col lg:justify-between bg-[#18181B] text-white min-h-screen p-12">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
           <MapPin class="w-5 h-5 text-white" stroke-width="2" />
@@ -124,10 +124,10 @@ function handleResend() {
       <div class="w-full max-w-md space-y-6">
         <!-- Logo Ringkas di Mobile -->
         <div class="flex items-center gap-2 lg:hidden">
-          <div class="w-8 h-8 rounded-lg bg-[#0F5C54] flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-[#18181B] flex items-center justify-center shrink-0">
             <MapPin class="w-4 h-4 text-white" stroke-width="2" />
           </div>
-          <span class="text-lg font-semibold text-[#0F5C54]">
+          <span class="text-lg font-semibold text-[#18181B]">
             KerjaIn
           </span>
         </div>
@@ -160,7 +160,7 @@ function handleResend() {
                 maxlength="1"
                 autocomplete="one-time-code"
                 :aria-label="`Digit OTP ke-${idx + 1}`"
-                class="w-11 h-12 sm:w-12 sm:h-12 text-center text-base font-semibold tabular-nums rounded-lg border border-[#E5E7EB] bg-white text-[#111827] focus:border-[#0F5C54] focus:ring-2 focus:ring-[#0F5C54]/15 focus:outline-none transition"
+                class="w-11 h-12 sm:w-12 sm:h-12 text-center text-base font-semibold tabular-nums rounded-lg border border-[#E4E4E7] bg-white text-[#111827] focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/15 focus:outline-none transition"
                 @input="handleInput(idx, $event)"
                 @keydown="handleKeydown(idx, $event)"
               >
@@ -172,7 +172,7 @@ function handleResend() {
             <button
               type="button"
               class="min-h-[44px] px-2 font-medium tabular-nums transition-colors"
-              :class="secondsLeft > 0 ? 'text-[#6B7280] cursor-default' : 'text-[#0F5C54] hover:underline'"
+              :class="secondsLeft > 0 ? 'text-[#6B7280] cursor-default' : 'text-[#18181B] hover:underline'"
               :disabled="secondsLeft > 0"
               @click="handleResend"
             >
@@ -182,7 +182,7 @@ function handleResend() {
 
           <button
             type="submit"
-            class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
+            class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white font-medium text-sm transition-colors"
           >
             Verifikasi & Lanjut
           </button>
@@ -192,7 +192,7 @@ function handleResend() {
           <NuxtLink
             to="/beranda"
             @click="markGuideSeen"
-            class="inline-flex items-center justify-center min-h-[44px] px-3 text-xs font-medium text-[#6B7280] hover:text-[#0F5C54] transition-colors"
+            class="inline-flex items-center justify-center min-h-[44px] px-3 text-xs font-medium text-[#6B7280] hover:text-[#18181B] transition-colors"
           >
             Masuk ke Beranda (Mode Pratinjau)
           </NuxtLink>

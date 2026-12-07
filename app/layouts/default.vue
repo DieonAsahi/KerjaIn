@@ -78,13 +78,13 @@ function selectAreaQuickly(preset: AreaPreset) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F8F6] text-[#111827] flex flex-col font-sans overflow-x-hidden">
+  <div class="min-h-screen bg-[#F5F4F0] text-[#111827] flex flex-col font-sans overflow-x-hidden">
     <SplashScreen v-if="!route.path.startsWith('/paspor') && route.path !== '/'" />
 
     <!-- Top Navigation Bar Web & Mobile -->
     <header
       v-if="!isStandaloneRoute"
-      class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E5E7EB] print:hidden"
+      class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E4E4E7] print:hidden"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-3">
         <!-- Kiri: Logo KerjaIn & Lokasi (Desktop) -->
@@ -94,20 +94,20 @@ function selectAreaQuickly(preset: AreaPreset) {
             class="flex items-center gap-2 shrink-0 min-h-[44px]"
             aria-label="Beranda KerjaIn"
           >
-            <div class="w-8 h-8 rounded-lg bg-[#0F5C54] flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-[#18181B] flex items-center justify-center shrink-0">
               <MapPin class="w-4 h-4 text-white" stroke-width="2" />
             </div>
-            <span class="text-base md:text-lg font-semibold tracking-tight text-[#0F5C54]">
+            <span class="text-base md:text-lg font-semibold tracking-tight text-[#18181B]">
               KerjaIn
             </span>
           </NuxtLink>
 
           <button
             type="button"
-            class="hidden md:inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-normal text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F8F6] transition-colors truncate"
+            class="hidden md:inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-normal text-[#6B7280] hover:text-[#111827] hover:bg-[#F5F4F0] transition-colors truncate"
             @click="isQuickSwitchOpen = true"
           >
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0F5C54] shrink-0" />
+            <span class="w-1.5 h-1.5 rounded-full bg-[#18181B] shrink-0" />
             <span class="truncate">{{ currentUser.areaLabel }}</span>
           </button>
         </div>
@@ -122,7 +122,7 @@ function selectAreaQuickly(preset: AreaPreset) {
             class="h-full px-3 text-sm transition-colors inline-flex items-center border-b-2"
             :class="
               isRouteActive('/beranda')
-                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                ? 'text-[#18181B] font-semibold border-[#18181B]'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
@@ -134,14 +134,14 @@ function selectAreaQuickly(preset: AreaPreset) {
             class="h-full px-3 text-sm transition-colors inline-flex items-center gap-1.5 border-b-2"
             :class="
               isRouteActive('/aktivitas')
-                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                ? 'text-[#18181B] font-semibold border-[#18181B]'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
             <span>Aktivitas</span>
             <span
               v-if="activeDealsBadgeCount > 0"
-              class="text-xs font-medium text-[#0F5C54] tabular-nums"
+              class="text-xs font-medium text-[#18181B] tabular-nums"
             >
               ({{ activeDealsBadgeCount }})
             </span>
@@ -152,14 +152,14 @@ function selectAreaQuickly(preset: AreaPreset) {
             class="h-full px-3 text-sm transition-colors inline-flex items-center gap-1.5 border-b-2"
             :class="
               isRouteActive('/obrolan')
-                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                ? 'text-[#18181B] font-semibold border-[#18181B]'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
             <span>Obrolan</span>
             <span
               v-if="totalUnreadChats > 0"
-              class="text-xs font-medium text-[#0F5C54] tabular-nums"
+              class="text-xs font-medium text-[#18181B] tabular-nums"
             >
               ({{ totalUnreadChats }})
             </span>
@@ -170,7 +170,7 @@ function selectAreaQuickly(preset: AreaPreset) {
             class="h-full px-3 text-sm transition-colors inline-flex items-center border-b-2"
             :class="
               isRouteActive('/profil') || isRouteActive('/admin')
-                ? 'text-[#0F5C54] font-semibold border-[#0F5C54]'
+                ? 'text-[#18181B] font-semibold border-[#18181B]'
                 : 'text-[#6B7280] hover:text-[#111827] font-medium border-transparent'
             "
           >
@@ -188,7 +188,7 @@ function selectAreaQuickly(preset: AreaPreset) {
           </NuxtLink>
           <button
             type="button"
-            class="min-h-[44px] px-4 rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors shrink-0"
+            class="min-h-[44px] px-4 rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors shrink-0"
             @click="openCreateJobModal"
           >
             <Plus class="w-4 h-4 shrink-0" stroke-width="2" />
@@ -200,16 +200,16 @@ function selectAreaQuickly(preset: AreaPreset) {
         <div class="flex md:hidden items-center gap-1.5 min-w-0">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs font-normal text-[#6B7280] hover:bg-[#F8F8F6] truncate max-w-[160px]"
+            class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-xs font-normal text-[#6B7280] hover:bg-[#F5F4F0] truncate max-w-[160px]"
             @click="isQuickSwitchOpen = true"
           >
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0F5C54] shrink-0" />
+            <span class="w-1.5 h-1.5 rounded-full bg-[#18181B] shrink-0" />
             <span class="truncate">{{ currentUser.areaLabel }}</span>
           </button>
 
           <button
             type="button"
-            class="min-w-[44px] min-h-[44px] rounded-lg bg-[#0F5C54] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
+            class="min-w-[44px] min-h-[44px] rounded-lg bg-[#18181B] hover:bg-[#0B4741] text-white flex items-center justify-center shrink-0 transition-colors"
             aria-label="Tawarkan Kerja"
             @click="openCreateJobModal"
           >
@@ -236,17 +236,17 @@ function selectAreaQuickly(preset: AreaPreset) {
     >
       <div
         role="status"
-        class="rounded-lg px-4 py-2.5 bg-white border border-[#E5E7EB] flex items-center justify-between gap-3"
+        class="rounded-lg px-4 py-2.5 bg-white border border-[#E4E4E7] flex items-center justify-between gap-3"
       >
         <div class="flex items-center gap-2 min-w-0">
-          <CheckCircle2 class="w-4 h-4 text-[#0F5C54] shrink-0" />
+          <CheckCircle2 class="w-4 h-4 text-[#18181B] shrink-0" />
           <p class="text-xs sm:text-sm font-normal text-[#111827]">
             {{ feedbackBanner.message }}
           </p>
         </div>
         <button
           type="button"
-          class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F8F8F6] shrink-0"
+          class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F5F4F0] shrink-0"
           aria-label="Tutup pemberitahuan"
           @click="clearFeedback"
         >
@@ -267,7 +267,7 @@ function selectAreaQuickly(preset: AreaPreset) {
     <nav
       v-if="!isStandaloneRoute"
       aria-label="Navigasi Mobile"
-      class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E5E7EB] px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] print:hidden"
+      class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E4E4E7] px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] print:hidden"
     >
       <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
         <NuxtLink
@@ -275,13 +275,13 @@ function selectAreaQuickly(preset: AreaPreset) {
           class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
           :class="
             isRouteActive('/beranda')
-              ? 'text-[#0F5C54] font-semibold'
+              ? 'text-[#18181B] font-semibold'
               : 'text-[#6B7280] font-medium'
           "
         >
           <span
             v-if="isRouteActive('/beranda')"
-            class="w-4 h-0.5 rounded-full bg-[#0F5C54] mb-0.5"
+            class="w-4 h-0.5 rounded-full bg-[#18181B] mb-0.5"
           />
           <Home class="w-5 h-5" :stroke-width="isRouteActive('/beranda') ? 2 : 1.75" />
           <span class="text-[11px]">Beranda</span>
@@ -292,7 +292,7 @@ function selectAreaQuickly(preset: AreaPreset) {
           class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
           :class="
             isRouteActive('/aktivitas')
-              ? 'text-[#0F5C54] bg-[#F0F7F6] font-semibold'
+              ? 'text-[#18181B] bg-[#F0F7F6] font-semibold'
               : 'text-[#6B7280] font-medium'
           "
         >
@@ -300,7 +300,7 @@ function selectAreaQuickly(preset: AreaPreset) {
             <ClipboardCheck class="w-5 h-5" :stroke-width="isRouteActive('/aktivitas') ? 2 : 1.75" />
             <span
               v-if="activeDealsBadgeCount > 0"
-              class="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0F5C54] text-white text-[10px] font-medium flex items-center justify-center"
+              class="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#18181B] text-white text-[10px] font-medium flex items-center justify-center"
             >
               {{ activeDealsBadgeCount }}
             </span>
@@ -313,7 +313,7 @@ function selectAreaQuickly(preset: AreaPreset) {
           class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
           :class="
             isRouteActive('/obrolan')
-              ? 'text-[#0F5C54] bg-[#F0F7F6] font-semibold'
+              ? 'text-[#18181B] bg-[#F0F7F6] font-semibold'
               : 'text-[#6B7280] font-medium'
           "
         >
@@ -321,7 +321,7 @@ function selectAreaQuickly(preset: AreaPreset) {
             <MessageCircle class="w-5 h-5" :stroke-width="isRouteActive('/obrolan') ? 2 : 1.75" />
             <span
               v-if="totalUnreadChats > 0"
-              class="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0F5C54] text-white text-[10px] font-medium flex items-center justify-center"
+              class="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#18181B] text-white text-[10px] font-medium flex items-center justify-center"
             >
               {{ totalUnreadChats }}
             </span>
@@ -334,7 +334,7 @@ function selectAreaQuickly(preset: AreaPreset) {
           class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 transition-colors"
           :class="
             isRouteActive('/profil') || isRouteActive('/admin')
-              ? 'text-[#0F5C54] bg-[#F0F7F6] font-semibold'
+              ? 'text-[#18181B] bg-[#F0F7F6] font-semibold'
               : 'text-[#6B7280] font-medium'
           "
         >
@@ -353,7 +353,7 @@ function selectAreaQuickly(preset: AreaPreset) {
         aria-modal="true"
         @click.self="isQuickSwitchOpen = false"
       >
-        <div class="w-full md:max-w-lg bg-white rounded-t-xl md:rounded-xl md:my-auto border border-[#E5E7EB] px-5 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
+        <div class="w-full md:max-w-lg bg-white rounded-t-xl md:rounded-xl md:my-auto border border-[#E4E4E7] px-5 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-semibold text-[#111827]">
@@ -365,7 +365,7 @@ function selectAreaQuickly(preset: AreaPreset) {
             </div>
             <button
               type="button"
-              class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F8F8F6]"
+              class="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center hover:bg-[#F5F4F0]"
               aria-label="Tutup"
               @click="isQuickSwitchOpen = false"
             >
@@ -381,8 +381,8 @@ function selectAreaQuickly(preset: AreaPreset) {
               class="min-h-[44px] px-3 py-2 rounded-lg border text-left text-xs font-medium transition-colors"
               :class="
                 currentUser.areaLabel === preset.label
-                  ? 'bg-[#F0F7F6] border-[#0F5C54] text-[#0F5C54]'
-                  : 'bg-white border-[#E5E7EB] text-[#111827] hover:bg-[#F8F8F6]'
+                  ? 'bg-[#F0F7F6] border-[#18181B] text-[#18181B]'
+                  : 'bg-white border-[#E4E4E7] text-[#111827] hover:bg-[#F5F4F0]'
               "
               @click="selectAreaQuickly(preset)"
             >

@@ -33,7 +33,7 @@ export default defineNuxtConfig({
         },
         {
           name: 'theme-color',
-          content: '#0F5C54',
+          content: '#18181B',
         },
         {
           name: 'description',
@@ -75,8 +75,8 @@ export default defineNuxtConfig({
       short_name: 'KerjaIn',
       description: 'Platform pencocokan pekerja harian berbasis radius lokasi terdekat',
       lang: 'id',
-      theme_color: '#0F5C54',
-      background_color: '#F8F8F6',
+      theme_color: '#18181B',
+      background_color: '#F5F4F0',
       display: 'standalone',
       orientation: 'portrait',
       start_url: '/',
